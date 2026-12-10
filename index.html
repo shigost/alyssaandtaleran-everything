@@ -1687,7 +1687,9 @@ const SITE = {
       let tf=''; for(let i=0;i<18;i++){ const x=170+rnd()*130, y=100+rnd()*60, s=2+rnd()*2.4; if(y<(150-(x-150)*.5)) continue; tf+='M'+f1(x-s)+' '+f1(y)+'q'+f1(s*.5)+' '+f1(-s*1.2)+' '+f1(s)+' 0q'+f1(s*.5)+' '+f1(-s)+' '+f1(s)+' 0';
         S.W2.appendChild(el('ellipse',{cx:f1(x),cy:f1(y-1),rx:f1(s*1.6),ry:f1(s*.7),fill:'#6FD0BC',opacity:.5})); } pth(S.K,tf,{'stroke-width':.6,'stroke-opacity':.5});
       const beach='M-5 150 C40 146 100 150 150 150 L150 160 H-5Z'; S.W2.appendChild(el('path',{d:beach,fill:'#FFE0C2',opacity:.8}));
-      [[24,140],[44,142],[64,139],[96,141]].forEach((c,i)=>{ const [x,y]=c, d='M'+x+' '+y+'v-7l6 -5l6 5v7z'; pth(S.B,d); S.W2.appendChild(el('path',{d:d,fill:['#FBE3EC','#D9F2EE','#FFE6CF','#FBE3EC'][i],opacity:.9})); pth(S.K,d,{'stroke-width':.6,'stroke-opacity':.65}); });
+      const cove='M-5 136 C20 133.6 52 133 80 134.4 C98 135.4 110 140 122 150 H-5Z'; pth(S.B,cove); S.W2.appendChild(el('path',{d:cove,fill:'#F3DDC6'})); S.W2.appendChild(el('path',{d:'M-5 136 C20 133.6 52 133 80 134.4 C98 135.4 110 140 112 142 C90 139 40 138 -5 139Z',fill:'#C6E6CD'}));
+      pth(S.K,'M-5 136 C20 133.6 52 133 80 134.4 C98 135.4 110 140 122 150 M30 141 q20 -1 40 0 M58 145 q18 -1 36 1',{'stroke-width':.8,'stroke-opacity':.6});
+      [[18,135.4],[38,134.6],[58,134.4],[80,135]].forEach((c,i)=>{ const [x,y]=c, d='M'+x+' '+y+'v-7l6 -5l6 5v7z'; pth(S.B,d); S.W2.appendChild(el('path',{d:d,fill:['#FBE3EC','#D9F2EE','#FFE6CF','#FBE3EC'][i],opacity:.9})); pth(S.K,d,{'stroke-width':.6,'stroke-opacity':.65}); });
       // the coast road and its guardrail, with a stand of palms
       const road='M-5 168 C80 164 200 172 305 166 V196 C200 202 80 194 -5 198Z'; pth(S.B,road); S.W2.appendChild(el('path',{d:road,fill:'#D6DADB',opacity:.65}));
       pth(S.K,'M-5 168 C80 164 200 172 305 166 M-5 198 C80 194 200 202 305 196',{'stroke-width':.9,'stroke-opacity':.7});
