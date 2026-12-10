@@ -704,103 +704,109 @@ const SITE = {
   /* ---- Illustration: pen-and-ink fronds with loose watercolor behind them ---- */
   let seed=11; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   const f1=n=>n.toFixed(1);
-  /* ---- The two of us: ONE drawing, used for the pictures on the page and painted onto the back of the invitation.
-          Minimalist but with weight: him broad-shouldered in a dark suit, black hair with a side part and one small curl;
-          her with curves in a fitted white dress, long loose waves falling in separate locks, a soft round face with no hard chin.
-          Feet at y = 0, facing each other, foreheads nearly touching. ---- */
-  const CPL={SKIN:'#F0C8AC',TSKIN:'#D4A07A',HAIR:'#3E2A20',HAIR3:'#4E3628',HAIR2:'#8A6048',HAIRB:'#17151A',INKC:'#1F4347',SUIT:'#2B3B41'};
-  function coupleSpec(){ const C=CPL, f=(d,c,a,o)=>({t:'f',d,c,a:a==null?1:a,o}), w=(d,c,a)=>({t:'w',d,c,a}), k=(d,wd,a,c,A)=>({t:'k',d,w:wd,a,c:c||C.INKC,A:A==null?.25:A}),
-      fe=(e,c,a)=>({t:'f',e,c,a:a==null?1:a}), we=(e,c,a)=>({t:'w',e,c,a}), limb=(d,wd,c)=>({t:'s',d,w:wd,c}), r1=n=>n.toFixed(1);
-    // a lock of hair: a tapered S-wave from (x0,y0), falling len, drifting back by dr, ending in a little flick
-    const lock=(x0,y0,len,amp,wd,ph,dr,per)=>{ per=per||40; const L=[],R=[],M=[], N=34;
-      for(let i=0;i<=N;i++){ const t=i/N, y=y0+len*t, x=x0+dr*t+amp*Math.sin(ph+t*len/per*Math.PI*2)*(.35+.65*t), hw=(wd/2*(1-.82*Math.pow(t,1.4))+.35)*(.45+.55*Math.min(1,t/.1));
+  /* ---- The two of us, drawn as an editorial fashion illustration: long elegant proportions, fine ink only where it
+          describes the form, watercolor shading on top. ONE drawing, used in every scene and painted onto the back of
+          the invitation, so it is always the same two people in the same clothes.
+          Him: slim dark tuxedo, black hair with a side part and one small curl falling forward.
+          Her: fitted white midi dress with a sweetheart neckline, long wavy brunette hair down her back, a soft round
+          face that slopes in with no hard chin, pink pointed heels. Feet at y = 0. Every part is tagged H (him) or S (her). ---- */
+  const CPL={SKIN:'#F2CDB2',TSKIN:'#D6A27C',HAIR:'#3B271E',HAIR3:'#4A3125',HAIR2:'#9A6A4E',HAIRB:'#141317',INKC:'#1F4347',SUIT:'#22313A',SUIT2:'#3A4E58'};
+  function coupleSpec(){ const C=CPL; let T='H'; const S=[], r1=n=>n.toFixed(1),
+      f=(d,c,a)=>S.push({p:T,t:'f',d,c,a:a==null?1:a}), w=(d,c,a)=>S.push({p:T,t:'w',d,c,a}), k=(d,wd,a,c,A)=>S.push({p:T,t:'k',d,w:wd,a,c:c||C.INKC,A:A==null?.2:A}),
+      fe=(e,c,a)=>S.push({p:T,t:'f',e,c,a:a==null?1:a}), we=(e,c,a)=>S.push({p:T,t:'w',e,c,a});
+    // a lock of hair: a tapered S-wave, rounded at the root, ending in a soft flick
+    const lock=(x0,y0,len,amp,wd,ph,dr,per)=>{ const L=[],R=[],M=[],N=40;
+      for(let i=0;i<=N;i++){ const t=i/N, y=y0+len*t, x=x0+dr*t+amp*Math.sin(ph+t*len/per*Math.PI*2)*(.3+.7*t), hw=(wd/2*(1-.85*Math.pow(t,1.3))+.3)*(.5+.5*Math.min(1,t/.08));
         L.push([x-hw,y]); R.push([x+hw,y]); M.push([x,y]); }
       const e=M[N], s=Math.sign(Math.cos(ph+len/per*Math.PI*2))||1;
-      const d='M'+L.map(p=>r1(p[0])+' '+r1(p[1])).join('L')+'Q'+r1(e[0]+s*1.5)+' '+r1(e[1]+4)+' '+r1(e[0]+s*4)+' '+r1(e[1]+1.5)+'L'+R.reverse().map(p=>r1(p[0])+' '+r1(p[1])).join('L')+'Z';
-      const mid='M'+M.slice(3,N-3).map(p=>r1(p[0]+.4)+' '+r1(p[1])).join('L');
-      return [d,mid]; };
-    // him
-    const HLEGS='M-42 -138 C-42 -100 -40 -60 -38 -8 L-24 -8 C-24 -50 -23 -96 -20 -138 Z M-20 -138 C-16 -100 -10 -60 -6 -8 L7 -8 C5 -60 4 -100 2 -138 Z',
-      HLEGINK='M-42 -138 C-42 -100 -40 -60 -38 -8 M-20 -138 C-23 -96 -24 -50 -24 -8 M-19 -132 C-15 -100 -10 -60 -6 -8 M2 -138 C4 -100 5 -60 7 -8',
-      HSHOES='M-40 -9 L-23 -9 C-16 -8 -12 -5 -11 -1 L-40 -1 Z M-8 -9 L7 -9 C14 -8 18 -5 19 -1 L-8 -1 Z',
-      JKT='M-15 -250 C-24 -249 -36 -246 -44 -240 C-50 -234 -51 -222 -50 -208 C-49 -190 -46 -170 -44 -150 L-42 -136 C-30 -132 -10 -132 2 -136 C3 -150 3 -166 4 -180 C6 -200 9 -222 8 -236 C4 -244 -4 -249 -9 -250 Z',
-      LSLV='M-44 -240 C-52 -232 -55 -214 -54 -196 C-53 -180 -50 -164 -47 -152 L-38 -152 C-40 -166 -42 -182 -42 -198 C-42 -214 -40 -228 -36 -238 Z',
-      RSLV='M2 -238 C9 -230 13 -218 15 -206 C16 -200 21 -197 28 -197 L28 -187 C17 -187 9 -191 6 -199 C3 -210 -1 -222 -6 -232 Z',
-      HNECK='M-18 -264 C-18 -258 -17 -253 -16 -249 L-5 -249 C-5 -254 -5 -259 -5 -263 Z',
-      HHEAD='M-12 -300 C-1 -300 5 -292 5.5 -283 C6 -280 7 -277.6 8.4 -275 C7.4 -274 6.4 -273.6 5.8 -273.2 C6.2 -269.6 5.4 -266 2.8 -263.2 C-.6 -260 -5.4 -259 -10 -260 C-19 -262 -27 -269.6 -28 -281 C-28.6 -292 -22 -300 -12 -300 Z',
-      HEAR='M-13.5 -283 C-17.5 -284.6 -19.8 -280.6 -18.2 -277.2 C-17 -275 -14.8 -274.6 -13.4 -275.6',
-      HHAIR='M-29 -279 C-32 -296 -23 -308 -9 -308 C2 -308 9 -302 9 -293 C6 -295 2 -295.5 -2 -294.6 C-8 -293.4 -14 -291 -18 -287 C-20 -284 -21 -280 -22 -276 C-24 -274 -26.5 -273.5 -28 -274 C-28.8 -275.6 -29 -277.4 -29 -279 Z',
-      CURL='M4.6 -294.4 C8.2 -292.6 8 -288 5.2 -287.4 C2.8 -287 2.2 -289.4 4 -290.2',
-      HHAND='M40 -199 C45 -202 51 -200 52 -195 C52.5 -191 49 -188 44 -188 C42 -191 41 -195 40 -199 Z';
-    // her
-    const SLEGS='M25 -98 C24 -72 25.5 -52 24.5 -38 C23.5 -27 25 -17 26.5 -9 L33 -9 C33.4 -18 34.6 -28 35.4 -38 C36.6 -56 37.6 -76 38 -98 Z M39.5 -98 C40.5 -76 41.6 -58 40.6 -44 C39.6 -32 38 -19 37 -10 L43.4 -9 C44.6 -20 46.6 -32 47.8 -44 C49 -62 50.4 -80 51.5 -98 Z',
-      SLEGINK='M25 -98 C24 -72 25.5 -52 24.5 -38 C23.5 -27 25 -17 26.5 -9 M38 -98 C37.6 -76 36.6 -56 35.4 -38 C34.6 -28 33.4 -18 33 -9 M39.5 -98 C40.5 -76 41.6 -58 40.6 -44 C39.6 -32 38 -19 37 -10 M51.5 -98 C50.4 -80 49 -62 47.8 -44 C46.6 -32 44.6 -20 43.4 -9',
-      SSHOES='M22 -11 L34 -11 L34 -4 L32.4 -4 L32.4 -1 L31 -1 L31 -4 C28 -4 24 -3 21 -2 C20 -5 20 -9 22 -11 Z M33 -11 L44.6 -11 L44.6 -4 L43 -4 L43 -1 L41.6 -1 L41.6 -4 C38.6 -4 35 -3 32 -2 C31 -5 31 -9 33 -11 Z',
-      STORSO='M15 -242 C10 -240 7 -236 8 -230 C8 -226 9 -223 11 -222 L41 -222 C43 -227 43 -234 40 -238 C37 -241 33 -242 29 -242 Z',
-      DRESS='M9 -228 C14 -226 20 -227 24 -229 C29 -227 36 -226 41 -229 C43 -222 41.5 -210 38.5 -200 C36.5 -194 36.5 -190 37.5 -186 C45 -178 53 -168 54 -156 C54.6 -138 55.6 -120 57 -100 C42 -93 18 -93 2 -99 C3 -120 3.6 -140 5 -158 C6 -170 12 -180 17 -188 C17.6 -193 15 -197 11.4 -201 C5 -206 2.6 -214 4 -221 C4.8 -225 6.6 -227.4 9 -228 Z',
-      SNECK='M15 -254 C16 -248 17 -243 17 -238 L28 -238 C28 -243 28 -248 29 -253 Z',
-      SHEAD='M24 -286 C33 -286 39 -279 39 -269 C39 -259 34 -251 26 -248.5 C20 -247 15 -248.6 12 -252 C10.4 -254 9.6 -256 9.4 -258 C8 -259 7 -260.6 6.6 -262 C7.6 -263 8.6 -263.8 9 -265 C9 -275 14.5 -286 24 -286 Z',
-      CROWN='M8.4 -267 C5.4 -280 12 -295 26.5 -296 C40 -297 48.5 -287 48 -273 C47.6 -266 45.6 -261 43 -257 C41.6 -262 39 -266 35.4 -268.4 C32 -270.4 28.6 -271 26 -273.6 C22.6 -277 18.4 -279 14.6 -278.4 C11.6 -276 9.6 -272 8.4 -267 Z',
-      CSTR='M22 -294 C17 -290 13 -282 11 -272 M24 -294 C33 -291 40 -284 43 -274 C44.4 -268 44 -263 43 -259 M23 -293 C29 -288 33 -281 34.6 -273 M27 -295 C37 -293 45 -285 46 -276 M19 -291 C24 -287 27 -282 28 -276';
-    const mass=lock(34,-284,132,5,24,.9,18,76);
-    const locks=[lock(40,-280,122,5.4,11,0,14,66),lock(34,-278,128,5.6,12,1.5,17,72),lock(43,-276,102,4.6,9,.6,13,58),lock(31,-274,110,5,10,2.4,18,64),lock(37,-272,88,4.4,8,3.1,17,52)];
-    const S=[
-      // fills, back to front
-      f(HLEGS,C.SUIT), f(HSHOES,'#141A1D'), f(RSLV,C.SUIT,1,.6),
-      f(SLEGS,C.SKIN), f(SSHOES,'#E9A3B9'), f(STORSO,C.SKIN), f(DRESS,'#fff'),
-      f(JKT,C.SUIT), f(LSLV,C.SUIT), fe([-42.6,-146.5,4.6,6.2,.1],C.TSKIN),
-      f('M-16 -250 L-10.5 -232 L-5 -250 Z','#fff'), f('M-11.6 -246 L-9.4 -246 L-8.6 -230 L-10.5 -227 L-12.4 -230 Z','#5FBFB6'),
-      f(HNECK,C.TSKIN), f(HHEAD,C.TSKIN), f(HEAR,C.TSKIN), f(HHAIR,C.HAIRB,.97),
-      f(mass[0],C.HAIR,.97,.55), f(SNECK,C.SKIN), f(SHEAD,C.SKIN)];
-    locks.forEach((l,i)=>S.push(f(l[0],i%2?C.HAIR3:C.HAIR,.97)));
-    S.push(f(CROWN,C.HAIR,.97),
-      limb('M14 -234 C8 -226 5 -216 5.5 -206',7.2,C.SKIN), limb('M5.5 -206 C1 -214 -3 -224 -6 -232',5.8,C.SKIN), fe([-7,-235,4,3,-.7],C.SKIN), fe([-5.6,-234,1.1,1.1,0],'#FFE7A6'),
-      f(HHAND,C.TSKIN), f('M8.6 -256.4 q1.6 -1 3.2 0 q-1.6 1.4 -3.2 0 Z','#D9778F',.9));
-    S.push(
-      // watercolor shading
-      w('M-50 -208 C-49 -190 -46 -170 -44 -150 L-42 -136 L-34 -136 C-36 -170 -38 -210 -36 -244 C-46 -240 -51 -226 -50 -208 Z','#0E1A1E',.32),
-      w('M-42 -138 C-42 -100 -40 -60 -38 -8 L-32 -8 C-33 -60 -34 -100 -34 -138 Z','#0E1A1E',.28),
-      w('M38.5 -186 C44 -178 50 -168 50.5 -158 C51 -140 54 -120 57 -100 C50 -97 44 -96 40 -96 C42 -126 40 -160 34 -186 Z','#81D8D0',.38),
-      w('M33 -228 C37 -220 37 -208 35 -198 L39 -200 C42 -210 43 -222 41 -229 Z','#81D8D0',.32),
-      w('M5 -220 C4 -214 6 -207 11 -201 C12 -206 11 -214 9 -220 Z','#81D8D0',.25),
-      we([15,-258.5,3.6,2.4,0],'#F6B6CF',.7), we([-3,-270,2.8,1.7,0],'#E9A08A',.4),
-      // ink on top of everything
-      k(HLEGINK,1.4,.8), k(HSHOES,1.2,.85), k(SLEGINK,1,.55), k(SSHOES,1,.6),
-      k(DRESS,1.4,.85), k('M17 -188 C23 -185 31 -185 37.5 -186 M24 -186 C22 -160 19 -130 16 -97 M31 -186 C34 -160 37 -130 41 -95 M9 -228 C14 -226 20 -227 24 -229 C29 -227 36 -226 41 -229',.9,.45),
-      k('M8 -230 C8 -236 10 -240 15 -242 M29 -242 C34 -242 40 -239 42 -233',1,.5),
-      k(JKT,1.4,.8), k(LSLV,1.3,.75), k('M-16 -250 L-10.5 -232 L-5 -250 M-10.5 -232 C-10 -214 -9.6 -196 -9.4 -178 M-9.6 -206 h.1 M-9.4 -190 h.1 M-38 -152 h-8',1.1,.6,'#D7E3E5',0),
-      k('M-18 -264 C-18 -258 -17 -253 -16 -249 M-5 -263 C-5 -258 -5 -254 -5 -249',1,.5), k(HHEAD,1.2,.8), k(HEAR,1,.6),
-      k('M15 -254 C16 -248 17 -243 17 -238',1,.45), k(SHEAD,1.2,.8));
-    locks.forEach(l=>{ S.push(k(l[0],.9,.65), k(l[1],1.2,.75,C.HAIR2)); });
-    S.push(k(CROWN,1.1,.75), k(CSTR,1.2,.8,C.HAIR2), k('M17 -287 C23 -290.6 30 -290.4 35 -287',1.3,.45,'#fff'),
-      k(mass[1],1,.5,C.HAIR2),
-      k(HHAIR,1.2,.85), k('M-21 -301 C-15 -305 -8 -305.5 -2 -303 M-24 -296 C-20 -299 -16 -300 -12 -299.4',1.3,.5,'#fff'), k(CURL,2,1,C.HAIRB,0),
-      k('M41 -198 L43.6 -188',2,.9,'#fff',0), k(HHAND,1,.6),
-      // faces, crisp
-      k('M-1.2 -282.6 q2 1.4 4 -.2 M-2.6 -287.6 q2.6 -1.4 5.4 -.4 M2.6 -268.4 q-1.4 1 -3.2 .4',1.1,.85,C.INKC,0),
-      k('M10.6 -267.6 q2 1.5 4.2 .2 M11 -266.6 l-1 1.2 M12.6 -266.1 l-.6 1.4 M14.2 -266.3 l-.1 1.4 M10 -272 q2.4 -1.3 5 -.4',1,.85,C.INKC,0));
+      const d='M'+L.map(p=>r1(p[0])+' '+r1(p[1])).join('L')+'Q'+r1(e[0]+s*1.6)+' '+r1(e[1]+4)+' '+r1(e[0]+s*4.4)+' '+r1(e[1]+1.2)+'L'+R.reverse().map(p=>r1(p[0])+' '+r1(p[1])).join('L')+'Z';
+      const str=o=>'M'+M.slice(2,N-2).map((p,i)=>r1(p[0]+o*(1-i/N))+' '+r1(p[1])).join('L');
+      return [d,str(-wd*.18),str(wd*.2)]; };
+    /* ---------- him ---------- */
+    const TRS='M-38 -170 C-38 -120 -36 -64 -34 -10 L-22 -10 C-22 -64 -21 -120 -19 -170 Z M-19 -170 C-14 -120 -8 -66 -3 -10 L9 -10 C6 -66 4 -120 2 -170 Z',
+      SHO='M-35 -11 L-21 -11 C-15 -10 -10 -6 -8 -1.5 L-35 -1.5 Z M-4 -11 L9 -11 C15 -10 20 -6 22 -1.5 L-4 -1.5 Z',
+      RSLV='M2 -258 C9 -248 13 -236 15 -222 C16 -216 20 -212 26 -211 L26 -201 C16 -202 9 -208 7 -216 C5 -228 1 -240 -4 -250 Z',
+      JKT='M-16 -268 C-25 -268 -34 -265 -40 -259 C-44 -254 -45 -244 -44.5 -232 C-44 -214 -41 -196 -39 -182 L-38 -168 C-27 -164 -8 -164 3 -168 C3.6 -182 4 -196 5 -212 C6.4 -232 8 -250 6 -260 C3 -265 -3 -268 -9 -268 Z',
+      LSLV='M-40 -258 C-47 -248 -49 -228 -48 -208 C-47 -192 -45 -180 -43 -170 L-35 -170 C-37 -182 -38 -196 -38 -212 C-38 -230 -36 -246 -33 -256 Z',
+      LHAND='M-43.6 -170.5 C-45 -164 -44.4 -158 -41.4 -154.6 C-38.6 -155.4 -36.6 -161 -36 -170.5 Z',
+      HNECK='M-2.6 -280 C-2.4 -275 -2.2 -270 -3 -265 L-16.4 -265 C-16.4 -271 -16 -277 -15.4 -283 Z',
+      HHEAD='M-10 -313 C-2 -313 2.4 -308 2.6 -303 C2.8 -300.6 3.4 -299 4.2 -297.4 C5 -295.6 6 -293.6 6.4 -292.2 C5.4 -291.4 4 -291.2 3.2 -290.8 C3.8 -290 3.9 -289.2 3.4 -288.6 C3.9 -287.8 3.6 -286.6 2.8 -286 C3 -284.4 2.6 -282.6 1.4 -281.2 C-1.6 -278.4 -6 -277.4 -9.6 -278.6 C-15 -280.6 -21 -285 -24 -292 C-26.4 -298 -24 -306 -19 -310 C-16.4 -312.2 -13.4 -313 -10 -313 Z',
+      HPROF='M2.6 -303 C2.8 -300.6 3.4 -299 4.2 -297.4 C5 -295.6 6 -293.6 6.4 -292.2 C5.4 -291.4 4 -291.2 3.2 -290.8 C3.8 -290 3.9 -289.2 3.4 -288.6 C3.9 -287.8 3.6 -286.6 2.8 -286 C3 -284.4 2.6 -282.6 1.4 -281.2 C-1.6 -278.4 -6 -277.4 -9.6 -278.6',
+      HEAR='M-13 -294.4 C-16.4 -296 -18.6 -292.4 -17.2 -289.2 C-16.2 -287.2 -14.2 -286.8 -13 -287.8',
+      HHAIR='M-25.5 -294 C-28 -304 -23 -313 -13 -316 C-4 -318.5 5 -314 6 -306 C3.6 -307.6 0 -307.4 -3 -306 C-6.6 -304.4 -9.6 -301 -12 -298 C-14 -296 -15.6 -293 -16.6 -290.6 C-19.6 -290 -22.6 -291 -25.5 -294 Z',
+      CURL='M1.6 -306.4 C4.8 -305 4.8 -300.8 2.2 -300.2 C.2 -299.8 -.4 -302 1.2 -302.8';
+    T='H'; f(TRS,C.SUIT); f(SHO,'#101518'); f(RSLV,C.SUIT);
+    /* ---------- her ---------- */
+    const SLEG='M18 -72 C17 -52 18 -36 17 -24 C16.4 -18 16.6 -13 17.4 -8 L22.4 -8 C23 -14 24 -20 25 -26 C26.6 -40 27.6 -56 28 -72 Z M32 -72 C33 -54 34 -38 33.4 -26 C33 -18 33.4 -12 34 -8 L39.4 -8 C39.6 -14 40.4 -20 41 -28 C42 -42 43 -58 44 -72 Z',
+      SSHO='M9 -2.4 C12.4 -5.8 15.8 -8.6 17.4 -9.6 L23 -9.6 L23 -1.4 L21.8 -1.4 L21.8 -5.2 C18.4 -4.6 13.6 -3.4 9 -2.4 Z M25.6 -2.4 C29 -5.8 32.4 -8.6 34 -9.6 L39.6 -9.6 L39.6 -1.4 L38.4 -1.4 L38.4 -5.2 C35 -4.6 30.2 -3.4 25.6 -2.4 Z',
+      STOR='M18 -254 C12 -252 8 -249 7.4 -244 L7 -236 L39 -236 C40 -243 38.6 -248 34 -251 C32 -252.6 30 -253.4 29 -254 Z',
+      DRESS='M7.6 -240 C11 -236 15 -236 18.4 -239.4 C22 -236 30 -236 38.6 -240 C40.4 -232 39.4 -222 36.6 -212 C35.4 -207 35.4 -203 36.4 -199 C42.6 -190 48.6 -178 49.4 -166 C50 -144 52.6 -110 56 -74 C42 -66 16 -66 0 -72 C2 -106 3 -140 5 -164 C6 -178 11 -190 15.6 -199 C16.2 -204 14.4 -208 11.6 -212 C6 -218 4 -228 5 -234 C5.4 -237 6.4 -239 7.6 -240 Z',
+      SNECK='M17 -268 C18 -262 18.6 -257 18.4 -251 L29.6 -251 C29 -257 29 -262 29.6 -268 Z',
+      SHEAD='M24 -297 C32 -297 38 -291 38 -282 C38 -273 33 -266 26 -264 C22 -263 19 -264 17 -266.6 C15.6 -268.4 14.6 -270.2 14 -271.4 C13.2 -272 13.2 -272.8 13.8 -273.4 C13 -274 12.8 -274.8 13.4 -275.6 C12.6 -276 11.8 -276.6 11.4 -277.6 C12.2 -279.6 13.4 -281.8 14 -283.6 C14 -285 14.2 -286.4 14.6 -287.6 C16 -293.6 19.6 -297 24 -297 Z',
+      SPROF='M14.6 -287.6 C14.2 -286.4 14 -285 14 -283.6 C13.4 -281.8 12.2 -279.6 11.4 -277.6 C11.8 -276.6 12.6 -276 13.4 -275.6 C12.8 -274.8 13 -274 13.8 -273.4 C13.2 -272.8 13.2 -272 14 -271.4 C14.6 -270.2 15.6 -268.4 17 -266.6 C18.4 -265 19.6 -264.4 20.6 -264',
+      CROWN='M14.6 -287.6 C13 -297 19 -304 28 -304 C38.6 -304 46 -296.6 46 -285 C46 -279 44.4 -273 42 -268.6 C40 -273 37.6 -277.4 34 -280 C30.4 -282.6 26 -284 22.6 -287.4 C20.4 -289.6 18 -291 16.4 -290.8 C15.6 -290 15 -289 14.6 -287.6 Z',
+      SWOOP='M15 -289.6 C18 -299 29 -303 38.4 -297.4 C30 -298.6 23.4 -296 18.6 -289.4 Z',
+      CSTR='M17.6 -292 C22 -299 31 -301.4 38 -297 M24 -302 C34 -301 42 -294 44 -283 C45 -277 44 -272 42 -268.6 M21 -296 C27 -294 32 -289 34.6 -281 M28 -303.4 C37 -300 43.4 -292 44.6 -282',
+      SARM='M10.4 -249 C7.4 -244 5.4 -237 4.6 -229 C4 -223 4 -216 6.2 -212.6 C8.6 -211.2 10.4 -213 9.6 -216 C6.2 -223 1 -232 -4.6 -240.4 C-6.4 -243 -8.2 -245.4 -9.6 -247.4 C-9 -249.6 -6.8 -250.8 -4.8 -249.4 C-1 -245.4 4 -236 10.4 -223.6 C11.4 -228.4 12.6 -234.4 14.6 -240.6 Z';
+    const mass=lock(37,-292,130,5,26,.9,14,82), locks=[lock(41,-290,128,5.6,11,0,14,70),lock(34,-288,134,6,11,1.5,18,76),lock(45,-286,108,5,8,.6,13,60),lock(31,-284,114,5.2,9,2.4,20,66)];
+    T='S'; f(SLEG,C.SKIN); f(SSHO,'#E59AB2'); f(STOR,C.SKIN); f(DRESS,'#FFFFFF');
+    T='H'; f(JKT,C.SUIT); f(LSLV,C.SUIT); f(LHAND,C.TSKIN); f('M-15.6 -268 L-10.5 -248 L-6 -268 Z','#fff');
+    f('M-13.8 -265.6 l3.2 1.8 l3.2 -1.8 v4 l-3.2 -1.8 l-3.2 1.8 z','#101518'); f('M-34.6 -238 l7 -1.4 l-2.4 4.6 z','#81D8D0');
+    f(HNECK,C.TSKIN); f(HHEAD,C.TSKIN); f(HEAR,C.TSKIN); f(HHAIR,C.HAIRB);
+    T='S'; f(SNECK,C.SKIN); f(mass[0],C.HAIR); f(SHEAD,C.SKIN);
+    locks.forEach((l,i)=>f(l[0],i%2?C.HAIR3:C.HAIR)); f(CROWN,C.HAIR); f(SWOOP,C.HAIR3); S.push({p:'S',t:'f2',d:SARM,c:C.SKIN,a:1},{p:'S',t:'f2',e:[-9,-247.4,4.4,2.6,-.7],c:C.SKIN,a:1});
+    f('M13.4 -274.8 q.9 .5 1.8 .2 q-.2 1.5 -1.1 1.8 q-.7 -.7 -.7 -2 Z','#C25F78',.85);
+    /* ---------- watercolor shading ---------- */
+    T='H'; w('M-44.5 -232 C-44 -214 -41 -196 -39 -182 L-38 -168 L-30 -167 C-32 -196 -34 -228 -36 -262 C-42 -258 -44.6 -246 -44.5 -232 Z','#0A1418',.4);
+    w('M-8 -266 C-4 -240 -2 -200 -2 -166 L3 -168 C3.6 -182 4 -196 5 -212 C6.4 -232 8 -250 6 -260 C3 -265 -2 -267 -8 -266 Z',C.SUIT2,.45);
+    w('M-38 -170 C-38 -120 -36 -64 -34 -10 L-28 -10 C-29 -64 -30 -120 -31 -170 Z','#0A1418',.35);
+    w('M-19 -170 C-14 -120 -8 -66 -3 -10 L2 -10 C-1 -66 -4 -120 -8 -170 Z',C.SUIT2,.35);
+    we([-2.4,-287,3,1.8,0],'#E09478',.35); w('M-24 -292 C-21 -285 -15 -280.6 -9.6 -278.6 C-14 -282 -18 -288 -20 -296 Z','#B9805C',.3);
+    w('M-22 -310 C-16 -315 -6 -316 1 -311 C-6 -312 -14 -311 -22 -306 Z','#6E7C86',.5);
+    T='S'; w('M36.4 -199 C42.6 -190 48.6 -178 49.4 -166 C50 -144 52.6 -110 56 -74 C50 -71 44 -70 40 -70 C42 -110 40 -160 32 -199 Z','#81D8D0',.42);
+    w('M34 -238 C37.6 -230 37.6 -218 35 -206 L36.6 -212 C39.4 -222 40.4 -232 38.6 -240 Z','#81D8D0',.35);
+    w('M5 -234 C4 -228 6 -218 11.6 -212 C11 -220 9 -228 8 -236 Z','#81D8D0',.25); w('M0 -72 C16 -66 42 -66 56 -74 C42 -70 16 -70 0 -72 Z','#81D8D0',.4);
+    w('M15.6 -199 C11 -190 6 -178 5 -164 C4 -140 2 -106 0 -72 C4 -71 7 -70.6 9 -70.4 C10 -110 12 -160 15.6 -199 Z','#FFD0A6',.22);
+    we([20.4,-273.6,3.6,2.4,0],'#F4A9C0',.6); w('M24 -297 C32 -297 38 -291 38 -282 C38 -273 33 -266 26 -264 C31 -270 33 -280 30 -290 Z','#D99A84',.25);
+    w('M26 -251 C27 -256 28.4 -262 29.6 -268 L29.6 -251 Z','#D99A84',.3);
+    mass.length&&w(mass[0],C.HAIR2,.25); locks.forEach((l,i)=>{ if(i%2===0) w(l[0],C.HAIR2,.28); }); w(CROWN,C.HAIR2,.25);
+    /* ---------- fine ink, only where it describes the form ---------- */
+    T='H';
+    k('M-38 -170 C-38 -120 -36 -64 -34 -10 M-19 -168 C-21 -120 -22 -64 -22 -10 M-17 -166 C-13 -120 -8 -66 -3 -10 M2 -170 C4 -120 6 -66 9 -10',1,.6);
+    k('M-28.6 -166 C-28.6 -120 -28 -64 -28 -12 M-7.6 -166 C-5 -120 -2 -66 3 -12',.6,.35);
+    k(SHO,.9,.7); k('M-16 -268 C-25 -268 -34 -265 -40 -259 C-44 -254 -45 -244 -44.5 -232 C-44 -214 -41 -196 -39 -182 L-38 -168 C-27 -164 -8 -164 3 -168 C3.6 -182 4 -196 5 -212 C6.4 -232 8 -250 6 -260 C3 -265 -2 -267.6 -6 -268',1.1,.65);
+    k('M-15.6 -268 L-10.5 -248 L-6 -268 M-16.6 -266 L-19 -244 L-14 -240 L-10.5 -224 M-5 -266 L-1 -246 L-5.4 -242 L-10.5 -224 M-10.5 -224 C-10.2 -206 -10 -188 -9.6 -168 M-10.2 -212 h.1 M-10 -198 h.1',.8,.55);
+    k('M-40 -258 C-47 -248 -49 -228 -48 -208 C-47 -192 -45 -180 -43 -170 M-35 -170 C-37 -182 -38 -196 -38 -212 C-38 -226 -37 -240 -35 -250',.9,.55); k('M-43.6 -170.5 h8',1.6,.9,'#fff',0); k(LHAND,.7,.5);
+    k(HPROF,1,.75,C.INKC,.05); k('M-15.4 -283 C-16 -277 -16.4 -271 -16.4 -265 M-2.6 -280 C-2.4 -275 -2.2 -270 -3 -265',.8,.5); k(HEAR,.8,.55);
+    k('M-24 -296 C-22 -306 -14 -313 -4 -313.4 M-20 -301 C-14 -307 -6 -309 2 -308 M-17 -292 C-14 -299 -8 -304 -1 -306 M-22 -295 C-20 -300 -17 -304 -12 -306',.8,.55,'#8A97A0',.1);
+    k('M-21 -312 C-15 -316 -7 -316.4 0 -313',1.3,.5,'#fff',0); k(CURL,1.6,.95,C.HAIRB,0);
+    k('M-3.8 -298.4 q1.8 1.2 3.4 .3 M-3.8 -298.4 l-1 .9 M-5 -302.6 q2.4 -1.2 5 -.3',.8,.85,C.INKC,0);
+    T='S';
+    k('M18 -72 C17 -52 18 -36 17 -24 C16.4 -18 16.6 -13 17.4 -8 M28 -72 C27.6 -56 26.6 -40 25 -26 C24 -20 23 -14 22.4 -8 M32 -72 C33 -54 34 -38 33.4 -26 C33 -18 33.4 -12 34 -8 M44 -72 C43 -58 42 -42 41 -28 C40.4 -20 39.6 -14 39.4 -8',.8,.5);
+    k(SSHO,.8,.6); k(DRESS,1,.65); k('M15.6 -199 C22 -196.4 30 -196.4 36.4 -199 M24 -197 C22 -160 18 -120 14 -70 M30 -197 C34 -160 38 -120 42 -69 M26 -150 C26 -126 26 -100 27 -69',.7,.4);
+    k('M7.4 -244 C8 -249 12 -252 18 -254 M29 -254 C32 -253 36 -251 38.6 -248',.8,.5); k('M17 -268 C18 -262 18.6 -257 18.4 -251',.8,.5);
+    k(SPROF,1,.75,C.INKC,.05); k(SARM,.8,.65); k('M-13 -247.6 c1.4 -2 4.4 -2.2 6 -.4 M-12.6 -246 l-1.8 -.6 M-12 -244.8 l-1.6 .2',.7,.6);
+    locks.forEach(l=>{ k(l[1],.7,.55,'#1E130E'); k(l[2],.6,.5,C.HAIR2); }); k(mass[1],.6,.45,'#1E130E');
+    k(CSTR,.8,.6,C.HAIR2,.1); k('M18.4 -297.6 C24 -301.4 31 -301.6 37 -298.4',1.2,.4,'#fff',0);
+    k('M16.6 -282.4 q2.2 1.6 4.6 .4 M17.4 -281.6 l-1.2 1.2 M18.8 -281.1 l-.8 1.4 M20.2 -281 l-.4 1.4 M16.2 -286.4 q2.6 -1.4 5.4 -.6',.8,.85,C.INKC,0);
     return S; }
-  // the drawing as SVG: fills (and limbs), then washes, then ink on top
-  function drawCouple(G,flip){
+  // the drawing as SVG: fills, then washes, then ink on top. only = 'H' or 'S' draws just one of us
+  function drawCouple(G,flip,only){
     if(flip) G.setAttribute('transform',G.getAttribute('transform')+' scale(-1 1)');
     const FL=el('g'), WS=el('g',{filter:'url(#wash-s)'}), IK=el('g',{fill:'none','stroke-linecap':'round','stroke-linejoin':'round'});
-    G.appendChild(FL); G.appendChild(WS); G.appendChild(IK);
+    const FL2=el('g'); G.appendChild(FL); G.appendChild(WS); G.appendChild(FL2); G.appendChild(IK);
     const shape=o=>o.e?el('ellipse',{cx:o.e[0],cy:o.e[1],rx:o.e[2],ry:o.e[3],transform:'rotate('+(o.e[4]*57.3).toFixed(1)+' '+o.e[0]+' '+o.e[1]+')'}):el('path',{d:o.d});
-    coupleSpec().forEach(o=>{
-      if(o.t==='s'){ FL.appendChild(el('path',{d:o.d,fill:'none',stroke:CPL.INKC,'stroke-opacity':.6,'stroke-width':o.w+2.2,'stroke-linecap':'round'})); FL.appendChild(el('path',{d:o.d,fill:'none',stroke:o.c,'stroke-width':o.w,'stroke-linecap':'round'})); return; }
-      const n=shape(o);
+    coupleSpec().forEach(o=>{ if(only&&o.p!==only) return; const n=shape(o);
       if(o.t==='k'){ n.setAttribute('stroke',o.c); n.setAttribute('stroke-width',o.w); n.setAttribute('stroke-opacity',o.a); IK.appendChild(n); }
-      else { n.setAttribute('fill',o.c); n.setAttribute('fill-opacity',o.a); if(o.o){ n.setAttribute('stroke',CPL.INKC); n.setAttribute('stroke-opacity',o.o); n.setAttribute('stroke-width',1.1); } (o.t==='w'?WS:FL).appendChild(n); } });
+      else { n.setAttribute('fill',o.c); n.setAttribute('fill-opacity',o.a); (o.t==='w'?WS:o.t==='f2'?FL2:FL).appendChild(n); } });
     return G; }
   // the same drawing painted on a canvas (the back of the invitation), in the same order
   function paintCouple(x,K){
     const S=coupleSpec(), P=o=>{ if(o.e){ const p=new Path2D(); p.ellipse(o.e[0],o.e[1],o.e[2],o.e[3],o.e[4],0,7); return p; } return new Path2D(o.d); };
-    x.save(); x.lineCap='round'; x.lineJoin='round';
-    S.filter(o=>o.t==='f'||o.t==='s').forEach(o=>{
-      if(o.t==='s'){ x.globalAlpha=.6; x.strokeStyle=CPL.INKC; x.lineWidth=o.w+2.2; x.stroke(P(o)); x.globalAlpha=1; x.strokeStyle=o.c; x.lineWidth=o.w; x.stroke(P(o)); return; }
-      x.globalAlpha=o.a; x.fillStyle=o.c; x.fill(P(o)); if(o.o){ x.globalAlpha=o.o; x.strokeStyle=CPL.INKC; x.lineWidth=1; x.stroke(P(o)); } }); x.globalAlpha=1; x.restore();
-    S.filter(o=>o.t==='w').forEach(o=>{ if(o.e){ x.globalAlpha=o.a; x.fillStyle=o.c; x.fill(P(o)); x.globalAlpha=1; } else K.wash(o.d,o.c,o.a,0,0,1.5); });
-    S.filter(o=>o.t==='k').forEach(o=>K.ink(o.d,o.w*.85,o.a,o.A,o.c)); }
+    S.filter(o=>o.t==='f').forEach(o=>{ x.globalAlpha=o.a; x.fillStyle=o.c; x.fill(P(o)); }); x.globalAlpha=1;
+    S.filter(o=>o.t==='w').forEach(o=>{ if(o.e){ x.globalAlpha=o.a; x.fillStyle=o.c; x.fill(P(o)); x.globalAlpha=1; } else K.wash(o.d,o.c,o.a,0,0,1.2); });
+    S.filter(o=>o.t==='f2').forEach(o=>{ x.fillStyle=o.c; x.fill(P(o)); });
+    x.save(); x.lineCap='round'; x.lineJoin='round'; S.filter(o=>o.t==='k').forEach(o=>K.ink(o.d,o.w,o.a,o.A,o.c)); x.restore(); }
 
   // returns [ink path, wash path] for one frond growing from (ox,oy)
   function frond(ox,oy,deg,len,droop,N,leaf){
@@ -1689,23 +1695,17 @@ const SITE = {
       const car=el('g',{class:'bob'}); const C=COUPLE;
       const CB=el('g',{fill:'#fff'}), CW=el('g',{filter:'url(#wash-s)'}), CK=el('g',{fill:'none',stroke:'#1F4347','stroke-width':1,'stroke-linecap':'round','stroke-linejoin':'round'}); car.appendChild(CB); car.appendChild(CW); car.appendChild(CK);
       const body='M84 182 C82 172 88 168 98 166 L120 163 L126 162 L152 162 C170 163 190 165 204 168 C214 170 219 176 218 182 L214 186 L84 186 Z';
-      // heads first so the body covers their shoulders
-      const her='M140 152 m-5.4 0 a5.4 6 0 1 0 10.8 0 a5.4 6 0 1 0 -10.8 0'; CB.appendChild(el('path',{d:her,fill:C.SKIN})); CW.appendChild(el('ellipse',{cx:142.6,cy:154,rx:1.6,ry:1.1,fill:'#F6B6CF',opacity:.8}));
-      const herHair='M135 151 C135 144 144 143 145.6 149 C142 147 139 148 138 153 C133 156 128 153 123 157 C119 160 115 156 110 159 C114 154 119 156 123 152 C127 149 131 152 135 151 Z'; CB.appendChild(el('path',{d:herHair,fill:C.HAIR,opacity:.95}));
-      ['M138 151 C133 153 129 150 124 153 C120 156 116 152 111 155','M139 153.4 C134 156 130 154 125 157 C121 160 117 157 113 160','M137 148.6 C132 150 128 147 123 149 C119 151 116 148 112 150'].forEach(d=>CB.appendChild(el('path',{d:d,fill:'none',stroke:C.HAIR,'stroke-width':2.2,'stroke-linecap':'round'})));
-      const him='M128 150 m-5.4 0 a5.2 6 0 1 0 10.6 0 a5.2 6 0 1 0 -10.6 0'; CB.insertBefore(el('path',{d:him,fill:C.TSKIN}),CB.firstChild);
-      CB.insertBefore(el('path',{d:'M122.8 149 C122 141 133 140 133.4 146 C131 144.6 127 145 125.6 147.6 C124.8 149 124 150.6 123.6 152 Z',fill:'#17151A',opacity:.95}),CB.childNodes[1]);
-      const hisT='M119 167 C119 160 122 157 127.5 157 C133 157 135.5 160 135.5 167 Z', herT='M134 167 C134 161 137 158.4 141 158.4 C145 158.4 148 161 148 167 Z', herArm='M146 161 C149 161 152 159 154.5 155.5';
-      CB.insertBefore(el('path',{d:hisT,fill:C.SUIT}),CB.firstChild); CB.insertBefore(el('path',{d:herT,fill:'#fff'}),CB.querySelector('path[fill="'+C.SKIN+'"]'));
-      CK.appendChild(el('path',{d:hisT+herT,'stroke-width':.7,'stroke-opacity':.7}));
-      CK.appendChild(el('path',{d:herArm,stroke:C.SKIN,'stroke-width':2.4})); CK.appendChild(el('path',{d:'M152 161 L156 152',stroke:'#1C2025','stroke-width':1.6}));
+      // the two of us, the same drawing as everywhere else, seated: him in the passenger seat, her driving; the car body covers below the shoulders
+      const zc=el('clipPath',{id:'z4clip'}); zc.appendChild(el('rect',{x:60,y:90,width:200,height:76})); svg.appendChild(zc);
+      const PP=el('g',{'clip-path':'url(#z4clip)'}); car.insertBefore(PP,car.firstChild);
+      drawCouple(PP.appendChild(el('g',{transform:'translate(130.6 254.6) scale(.36)'})),false,'H');
+      drawCouple(PP.appendChild(el('g',{transform:'translate(150.4 251.5) scale(-.36 .36)'})),false,'S');
+      CK.appendChild(el('path',{d:'M152 161 L156 152',stroke:'#1C2025','stroke-width':1.6}));
       CB.appendChild(el('path',{d:body,fill:'#1C2025'}));
       CB.appendChild(el('path',{d:'M100 166 C101 159 108 157 118 158 L122 163 Z',fill:'#16181B'}));   // the black soft top, folded down behind the seats
       CW.appendChild(el('path',{d:body,fill:'#3A4650',opacity:.35})); CW.appendChild(el('path',{d:'M86 178 C120 176 180 177 217 178 L214 186 L84 186 Z',fill:'#07090B',opacity:.5})); CW.appendChild(el('path',{d:'M100 168 C130 165 170 165 206 170',stroke:'#9FB3BA','stroke-width':1.6,fill:'none',opacity:.55}));
       CK.appendChild(el('path',{d:body}));
       CK.appendChild(el('path',{d:'M152 162 L144 151 L141 151 M98 172 C130 170 180 170 212 173 M168 166 l10 6 M164 168 l10 6 M199 171 q8 0 12 4',stroke:'#C9D6DA','stroke-width':.8,'stroke-opacity':.75}));
-      CK.appendChild(el('path',{d:her+herHair,'stroke-width':.7,'stroke-opacity':.75})); CK.appendChild(el('path',{d:'M141.2 152 q1.2 .8 2.2 0',stroke:'#1F4347','stroke-width':.6}));
-      CK.appendChild(el('path',{d:him,'stroke-width':.7,'stroke-opacity':.6}));
       CW.appendChild(el('ellipse',{cx:212,cy:174,rx:3,ry:1.8,fill:'#FFD25E',opacity:.8})); CW.appendChild(el('ellipse',{cx:87,cy:174,rx:2.2,ry:1.6,fill:'#F25F5C',opacity:.7}));
       for(const wx of [104,192]){ CB.appendChild(el('circle',{cx:wx,cy:186,r:9})); CB.appendChild(el('circle',{cx:wx,cy:186,r:9,fill:'#15171A'})); CK.appendChild(el('circle',{cx:wx,cy:186,r:4.6,fill:'#C9D3D6',stroke:'none'})); CK.appendChild(el('path',{d:'M'+wx+' 186 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M'+wx+' 186 m-4.4 0 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 M'+(wx-12)+' 180 q12 -10 24 0'})); }
       const carWrap=el('g',{transform:'translate(150 186) scale(1.3) translate(-150 -186)'}); carWrap.appendChild(car); S.L.appendChild(carWrap);
