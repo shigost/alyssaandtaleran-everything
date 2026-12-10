@@ -301,6 +301,10 @@ main{position:relative;background:var(--paper)}
 .sec .lede{color:var(--ink-soft);max-width:34ch;margin-top:.9rem}
 .body{max-width:62ch}
 .body > p + p{margin-top:.9rem}
+.room-sec{padding-bottom:0}
+.room{grid-column:1/-1;position:relative;width:100vw;margin:0 0 0 calc(50% - 50vw);aspect-ratio:1600/640;min-height:300px;overflow:hidden;background:#fff}
+.room svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.room-sec + .rule{margin-top:clamp(3.5rem,9vw,6.5rem)}
 .sec .after{margin-top:1.75rem}
 @media (min-width:880px){
   .sec{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:3rem}
@@ -411,6 +415,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
     </button>
     <div class="nav-links" id="navLinks">
       <a href="#story">Milestones</a>
+      <a href="#dining">Dinner</a>
       <a href="#weekend">The evening</a>
     </div>
   </div>
@@ -455,7 +460,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
   <div class="cloud" style="--y:47%;--w:min(34vw,170px);--d:230s;--dl:-170s;--sx:70%" aria-hidden="true"><svg viewBox="0 0 200 90"></svg></div>
 
   <svg class="scene" id="scene" viewBox="0 -120 1600 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <!-- From inside the restaurant at Waldorf Astoria Monarch Beach, through its arched windows at golden hour: rooms on either side, bluffs and green hills,
+    <!-- From the balcony of the Waldorf Astoria Monarch Beach at golden hour: rooms on either side, bluffs and green hills,
          the Pacific, and Catalina on the horizon. Drawn in script below -->
     <g filter="url(#wash)">
       <circle cx="492" cy="104" r="86" fill="#F9CFE0" opacity=".5"/>
@@ -495,7 +500,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
       <g id="bushes"></g>
       <g id="bloomInk" fill="#fff" stroke-width=".9"></g>
     </g>
-    <!-- inside the restaurant: arched windows, pilasters and pendant lamps, and the dinner table along the bottom -->
+    <!-- the balcony: a stone balustrade with lanterns, and strings of lights overhead -->
     <g id="frontFill" fill="#fff"></g>
     <g id="frontWash" filter="url(#wash-s)"></g>
     <g id="frontGlow" filter="url(#wash-xs)"></g>
@@ -592,6 +597,16 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
 
     <hr class="rule">
 
+    <section class="sec room-sec" id="dining">
+      <header>
+        <h2>Where we’ll be dining</h2>
+        <p class="lede">The Clemente Room, with the Pacific and Catalina right outside the windows.</p>
+      </header>
+      <figure class="room portrait"><svg viewBox="0 0 1600 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The Clemente Room: three tall arched windows with drapes tied back, looking out at palms, the headlands, the ocean and Catalina at sunset, candle chandeliers overhead, and a long table set with candles, glasses and white and blush flowers, gold chairs along it"></svg></figure>
+    </section>
+
+    <hr class="rule">
+
     <section class="sec" id="weekend">
       <header>
         <h2>The evening</h2>
@@ -679,7 +694,7 @@ const SITE = {
 /* ============================================================
    HERO: the invitation
    Envelope unties and opens, the invitation rises out, then it
-   settles over the view from the restaurant at the Waldorf Astoria: the Pacific and Catalina at golden hour.
+   settles over the view from the Waldorf Astoria's balcony: the Pacific and Catalina at golden hour.
    ============================================================ */
 (function(){
   const NS='http://www.w3.org/2000/svg';
@@ -823,7 +838,7 @@ const SITE = {
     });
   });
 
-  /* ---- Monarch Beach from the restaurant's windows (the hotel wings below are no longer drawn): the hotel's wings of rooms on either side, the bluffs and green hills past them,
+  /* ---- Monarch Beach from the balcony: the hotel's wings of rooms on either side, the bluffs and green hills past them,
           the lawn running out to the cliff edge, and the Pacific with Catalina on the horizon. Lines get a little hand variation.
           Holiday lights are tiny dabs of the scene's own mint, turquoise, peach, pink, and soft gold ---- */
   const jit=a=>(rnd()-.5)*a;
@@ -988,76 +1003,31 @@ const SITE = {
     const ev=[]; for(let i=0;i<=ROOMS;i++){ const z=zs[i]; ev.push([X(z),Y(z,YE)+4/z]); }
     string(ev,8,0,bldgs,glow,bulbs,3);
   }
-  // inside the restaurant: a row of tall arched windows with the view beyond, cream walls and pilasters between them,
-  // pendant lamps hanging in front, and a long table set for dinner along the bottom
+  wing(-1); wing(1);
+
+  // the balcony: a stone balustrade we're looking over, lanterns on its posts, and lights strung overhead from wing to wing
   (function(){
-    const top=-130, spring=-6, rise=56, sill=282, tableY=322, WALLC='#FFF0E1', PIL='#F7E3CE';
-    const L0=Math.max(-40,visL+10), R0=1600-L0, pw=34;
-    const pils=[[L0-pw,L0],[470-pw/2,470+pw/2],[1130-pw/2,1130+pw/2],[R0,R0+pw]];
-    const opens=[]; for(let i=0;i<pils.length-1;i++) opens.push([pils[i][1],pils[i+1][0]]);
-    // the wall: everything outside the window openings
-    let hole=''; opens.forEach(o=>{ const [a,b]=o, rx=(b-a)/2; hole+='M'+f1(a)+' '+sill+'V'+spring+'A'+f1(rx)+' '+rise+' 0 0 1 '+f1(b)+' '+spring+'V'+sill+'Z'; });
-    const wallD='M-60 '+top+'H1660V'+(sill+4)+'H-60Z'+hole;
-    fFill.appendChild(el('path',{d:wallD,'fill-rule':'evenodd'}));
-    fWash.appendChild(el('path',{d:wallD,'fill-rule':'evenodd',fill:WALLC,opacity:.95}));
-    fWash.appendChild(el('path',{d:'M-60 '+top+'H1660V'+(top+26)+'H-60Z',fill:'#F2D3B3',opacity:.35}));
-    // window frames: a double keyline round each arch, French-door muntins, and a stone sill
-    let k=''; opens.forEach(o=>{ const [a,b]=o, rx=(b-a)/2, m=(a+b)/2;
-      k+='M'+f1(a)+' '+sill+'V'+spring+'A'+f1(rx)+' '+rise+' 0 0 1 '+f1(b)+' '+spring+'V'+sill;
-      k+='M'+f1(a+6)+' '+sill+'V'+spring+'A'+f1(rx-6)+' '+(rise-6)+' 0 0 1 '+f1(b-6)+' '+spring+'V'+sill;
-      k+=line(a+6,spring,b-6,spring,.5);
-      const n=Math.max(2,Math.round((b-a)/150)); for(let i=1;i<n;i++){ const x=a+(b-a)*i/n; k+=line(x,spring,x,sill,.4); }
-      for(let i=1;i<4;i++){ const ang=Math.PI*i/4; k+='M'+f1(m)+' '+spring+'L'+f1(m-Math.cos(ang)*(rx-6))+' '+f1(spring-Math.sin(ang)*(rise-6)); }
-      fWash.appendChild(el('path',{d:'M'+f1(a)+' '+spring+'A'+f1(rx)+' '+rise+' 0 0 1 '+f1(b)+' '+spring+'h-6A'+f1(rx-6)+' '+(rise-6)+' 0 0 0 '+f1(a+6)+' '+spring+'Z',fill:'#E9C1A6',opacity:.35})); });
-    fInk.appendChild(el('path',{d:k,fill:'none','stroke-opacity':.55,'stroke-width':.8}));
-    // pilasters with a capital and a base, and the crown molding along the top
-    let p=line(-60,top+26,1660,top+26,.6)+line(-60,top+32,1660,top+32,.5);
-    pils.forEach(q=>{ const [a,b]=q; fWash.appendChild(el('rect',{x:a,y:top+32,width:b-a,height:sill-top-32,fill:PIL,opacity:.9}));
-      fWash.appendChild(el('rect',{x:b-8,y:top+32,width:8,height:sill-top-32,fill:'#E9C1A6',opacity:.35}));
-      p+=line(a,top+32,a,sill,.5)+line(b,top+32,b,sill,.5)+'M'+f1(a-4)+' '+(spring-10)+'h'+f1(b-a+8)+'M'+f1(a-4)+' '+(spring-4)+'h'+f1(b-a+8)+'M'+f1(a-3)+' '+(sill-14)+'h'+f1(b-a+6); });
-    p+=line(-60,sill,1660,sill,.5)+line(-60,sill+5,1660,sill+5,.5);
-    fInk.appendChild(el('path',{d:p,fill:'none','stroke-opacity':.55,'stroke-width':.8}));
-    // sconces on the pilasters
-    pils.forEach(q=>{ const x=(q[0]+q[1])/2, y=60; fGlow.appendChild(el('circle',{cx:x,cy:y-6,r:16,fill:'#FFD25E',opacity:.45}));
-      fInk.appendChild(el('path',{d:'M'+f1(x-6)+' '+(y+6)+'q6 4 12 0M'+f1(x)+' '+(y+8)+'v8M'+f1(x-4)+' '+(y+6)+'v-12l4 -5l4 5v12',fill:'#FFF6D8','stroke-opacity':.6,'stroke-width':.8}));
-      fInk.appendChild(el('path',{class:'flame',d:'M'+f1(x-1.4)+' '+(y-4)+'c-.6 -2 1.4 -3 1.4 -5c.6 1.6 1.4 3 0 5z',fill:'#FFD25E',stroke:'none'})); });
-    // pendant lamps hanging in front of the windows
-    [[150,-24],[330,-8],[640,-30],[960,-30],[1270,-8],[1450,-24]].forEach(q=>{ const [x,y]=q;
-      fGlow.appendChild(el('ellipse',{cx:x,cy:y+8,rx:26,ry:16,fill:'#FFD25E',opacity:.4}));
-      fInk.appendChild(el('path',{d:'M'+x+' '+top+'V'+(y-14),fill:'none','stroke-opacity':.5,'stroke-width':.6}));
-      fInk.appendChild(el('path',{d:'M'+f1(x-15)+' '+y+'C'+f1(x-13)+' '+(y-10)+' '+f1(x-6)+' '+(y-15)+' '+x+' '+(y-15)+'C'+f1(x+6)+' '+(y-15)+' '+f1(x+13)+' '+(y-10)+' '+f1(x+15)+' '+y+'Z',fill:'#FFF6EC','stroke-opacity':.65,'stroke-width':.8}));
-      fBulbs.appendChild(el('ellipse',{cx:x,cy:y+1.5,rx:5,ry:2.4,fill:'#FFE7A6'})); });
-    // the table: a long white cloth, place settings, candles in hurricanes, low white flowers and greenery
-    fFill.appendChild(el('path',{d:'M-60 '+tableY+'H1660V440H-60Z'}));
-    fWash.appendChild(el('rect',{x:-60,y:tableY,width:1720,height:118,fill:'#FFFAF4',opacity:.9}));
-    fWash.appendChild(el('rect',{x:-60,y:tableY+12,width:1720,height:10,fill:'#E9DCCF',opacity:.45}));
-    let t=line(-60,tableY,1660,tableY,.4)+line(-60,tableY+12,1660,tableY+12,.4);
-    for(let x=-40;x<1660;x+=64) t+=line(x,tableY+12,x+jit(6),420,1.2);
-    fInk.appendChild(el('path',{d:t,fill:'none','stroke-opacity':.35,'stroke-width':.7}));
-    let s='';
-    for(let x=40;x<1600;x+=180){
-      const gx=x+60;   // a plate and two glasses at each place
-      s+='M'+f1(x-24)+' '+(tableY+4)+'a24 5 0 1 0 48 0a24 5 0 1 0 -48 0';
-      s+='M'+f1(x+34)+' '+(tableY+2)+'v-14M'+f1(x+29)+' '+(tableY+2)+'h10M'+f1(x+27)+' '+(tableY-12)+'q7 7 14 0z';
-      s+='M'+f1(x+48)+' '+(tableY+2)+'v-10M'+f1(x+44)+' '+(tableY+2)+'h8M'+f1(x+44)+' '+(tableY-8)+'c0 -10 8 -10 8 -16h-8c0 6 0 10 0 16z';
-      fWash.appendChild(el('path',{d:'M'+f1(x+44.6)+' '+(tableY-12)+'h6.8c0 3 -1 4 -3.4 4.6c-2.4 -.6 -3.4 -1.6 -3.4 -4.6z',fill:'#E8B4C0',opacity:.7}));
-      // a candle in a hurricane glass
-      const cx=gx+20; fGlow.appendChild(el('circle',{cx:cx,cy:tableY-20,r:14,fill:'#FFD25E',opacity:.45}));
-      s+='M'+f1(cx-8)+' '+tableY+'v-26c0 -4 16 -4 16 0v26M'+f1(cx-3)+' '+tableY+'v-14h6v14';
-      fInk.appendChild(el('path',{class:'flame',d:'M'+f1(cx-1.4)+' '+(tableY-15)+'c-.6 -2 1.4 -3 1.4 -5c.6 1.6 1.4 3 0 5z',fill:'#FFD25E',stroke:'none'}));
-      // low flowers: white roses with greenery tucked in
-      const fx=x+130; for(let i=0;i<6;i++){ const lx=fx+jit(30), ly=tableY-4-rnd()*6; glow.appendChild(el('ellipse',{cx:f1(lx),cy:f1(ly),rx:'7',ry:'3',fill:'#6FD0BC',opacity:'.7',transform:'rotate('+f1(jit(50))+' '+f1(lx)+' '+f1(ly)+')'})); fGlow.appendChild(el('ellipse',{cx:f1(lx),cy:f1(ly),rx:'7',ry:'3',fill:'#6FD0BC',opacity:'.7',transform:'rotate('+f1(jit(50))+' '+f1(lx)+' '+f1(ly)+')'})); }
-      for(let i=0;i<5;i++){ const rx2=fx-16+i*8+jit(3), ry2=tableY-8-(i%2)*5+jit(2), r=4.6+rnd()*1.6;
-        fInk.appendChild(el('path',{d:'M'+f1(rx2-r)+' '+f1(ry2)+'a'+f1(r)+' '+f1(r)+' 0 1 0 '+f1(2*r)+' 0a'+f1(r)+' '+f1(r)+' 0 1 0 '+f1(-2*r)+' 0M'+f1(rx2-r*.4)+' '+f1(ry2)+'q'+f1(r*.4)+' '+f1(-r*.6)+' '+f1(r*.8)+' 0',fill:i===2&&rnd()<.5?'#FBD9E6':'#fff','stroke-opacity':.6,'stroke-width':.7})); }
-    }
-    fInk.appendChild(el('path',{d:s,fill:'none','stroke-opacity':.6,'stroke-width':.75}));
-    // the wall fades softly into the page at the top instead of stopping at a hard edge
-    const lg=el('linearGradient',{id:'wallFade',x1:0,y1:0,x2:0,y2:1}); lg.appendChild(el('stop',{offset:0,'stop-color':'#fff','stop-opacity':1})); lg.appendChild(el('stop',{offset:1,'stop-color':'#fff','stop-opacity':0}));
-    const dfs=el('defs'); dfs.appendChild(lg); $('scene').appendChild(dfs); const vt=(()=>{ const r=$('scene').getBoundingClientRect(); if(!r.width) return top; const k=Math.max(r.width/1600,r.height/520); return Math.max(top,400-r.height/k); })();
-    fBulbs.appendChild(el('rect',{x:-60,y:vt-2,width:1720,height:110,fill:'url(#wallFade)'}));
-    // what we see through the windows: keep the palms and the gulls inside the openings
-    const cp=el('clipPath',{id:'viewOut'}); cp.appendChild(el('path',{d:hole})); $('sceneLive').appendChild(cp);
-    $('trees').setAttribute('clip-path','url(#viewOut)'); $('birds').setAttribute('clip-path','url(#viewOut)');
+    const rail=302, foot=340;
+    fFill.appendChild(el('path',{d:'M-40 '+rail+'H1640V420H-40Z'}));
+    fWash.appendChild(el('rect',{x:-40,y:rail,width:1680,height:120,fill:'#FFF0E2',opacity:.8}));
+    fWash.appendChild(el('rect',{x:-40,y:foot,width:1680,height:14,fill:'#E9C1A6',opacity:.35}));
+    let pv=''; for(let i=-14;i<=14;i++) pv+=line(800+i*120,420,800+i*120*.82,foot+2,.4); for(const yy of [352,366,384,406]) pv+=line(-40,yy,1640,yy,.4);
+    fInk.appendChild(el('path',{d:pv,fill:'none','stroke-opacity':.16,'stroke-width':.6}));
+    let b=line(-40,rail,1640,rail,.5)+line(-40,rail+4,1640,rail+4,.5)+line(-40,foot,1640,foot,.4);
+    for(let x=-30;x<=1630;x+=8){ b+='M'+f1(x)+' '+f1(rail+4)+'c-3 5 -3 9 0 11c3 -2 3 -6 0 -11M'+f1(x)+' '+f1(rail+15)+'c-3 4 -3 12 0 '+(foot-rail-15)+'c3 -6 3 -12 0 -'+(foot-rail-15); }
+    const posts=[-20,240,520,800,1080,1360,1620];
+    posts.forEach(px=>{ b+='M'+f1(px-7)+' '+(rail-2)+'h14v'+(foot-rail+2)+'h-14z'; });
+    fInk.appendChild(el('path',{d:b,fill:'none','stroke-opacity':.55,'stroke-width':.75}));
+    posts.forEach(px=>{ fInk.appendChild(el('path',{d:'M'+f1(px-7)+' '+(rail-2)+'h14v'+(foot-rail+2)+'h-14z',fill:'#FFF6EC','stroke-opacity':.6,'stroke-width':.8}));
+      fGlow.appendChild(el('circle',{cx:px,cy:rail-10,r:8,fill:'#FFD25E',opacity:.5}));
+      fInk.appendChild(el('path',{d:'M'+f1(px-4)+' '+f1(rail-2)+'v-9l4 -4l4 4v9z',fill:'#FFF6D8','stroke-opacity':.6,'stroke-width':.7}));
+      fInk.appendChild(el('path',{class:'flame',d:'M'+f1(px-1.4)+' '+f1(rail-5)+'c-.6 -2 1.4 -3 1.4 -5c.6 1.6 1.4 3 0 5z',fill:'#FFD25E',stroke:'none'})); });
+    // garland with blooms along the rail
+    let g=''; for(let x=-40;x<1640;x+=12){ const y=rail-1+jit(1.5); glow.appendChild(el('ellipse',{cx:f1(x),cy:f1(y),rx:'4',ry:'1.8',fill:'#6FD0C8',opacity:'.8',transform:'rotate('+f1(jit(60))+' '+f1(x)+' '+f1(y)+')'}));
+      if(rnd()<.18) fBulbs.appendChild(el('circle',{cx:f1(x+jit(4)),cy:f1(y-1),r:'1.8',fill:rnd()<.5?'#F6B6CF':'#fff',stroke:'#1F4347','stroke-width':.25,'stroke-opacity':.4})); }
+    // lights strung across the sky from the near corners of the two wings
+    string([[-20,-30],[300,20],[560,48],[800,56],[1040,48],[1300,20],[1620,-30]],9,0,fInk,fGlow,fBulbs,10);
+    string([[-20,8],[260,58],[520,84],[800,92],[1080,84],[1340,58],[1620,8]],9,0,fInk,fGlow,fBulbs,10);
   })();
 
   // palms out on the lawn and along the bluffs
@@ -1741,7 +1711,104 @@ const SITE = {
       const carWrap=el('g',{transform:'translate(150 186) scale(1.3) translate(-150 -186)'}); carWrap.appendChild(car); S.L.appendChild(carWrap);
       let wind=''; for(let i=0;i<4;i++) wind+='M'+(60-i*8)+' '+(160+i*7)+' h-'+(18+i*4); pth(S.L,wind,{stroke:'#1F4347','stroke-width':.7,'stroke-opacity':.4,'stroke-linecap':'round',fill:'none'});
     })(svgs[2]);
+
+    // the dining room, edge to edge: three tall arched windows onto the Pacific and Catalina at sunset, cream walls and
+    // pilasters, drapes tied back, candle chandeliers, gold chairs, and the long table set for dinner
+  (function(svg){ if(!svg) return;
+      const mk=f=>{ const g=el('g',f?{filter:f}:{}); svg.appendChild(g); return g; };
+      const oW=mk('url(#wash)'), oB=mk(), oW2=mk(), oK=el('g',{class:'ink',fill:'none',stroke:'#1F4347','stroke-width':1.2,'stroke-linecap':'round','stroke-linejoin':'round','stroke-opacity':.75}); svg.appendChild(oK); const oL=mk();
+      const rB=el('g',{fill:'#fff'}); svg.appendChild(rB); const rW=mk('url(#wash-s)'), rG=mk('url(#wash-xs)');
+      const rK=el('g',{class:'ink',fill:'none',stroke:'#1F4347','stroke-width':1.2,'stroke-linecap':'round','stroke-linejoin':'round','stroke-opacity':.75}); svg.appendChild(rK); const rL=mk();
+      svg.insertBefore(el('rect',{x:0,y:0,width:1600,height:640,fill:'#fff'}),svg.firstChild);
+      const HZ=330, SILL=452, TOP=0, SPR=206, RISE=112, TAB=520;
+      // outside: sky, sun, sea, Catalina, the headlands and the lawn with its palms
+      oW.appendChild(el('rect',{x:0,y:40,width:1600,height:HZ-40,fill:'#FFE0C2',opacity:.5}));
+      oW.appendChild(el('rect',{x:0,y:HZ-90,width:1600,height:90,fill:'#F9CFE0',opacity:.45}));
+      oW.appendChild(el('circle',{cx:660,cy:HZ-36,r:64,fill:'#F9CFE0',opacity:.55})); oW.appendChild(el('circle',{cx:660,cy:HZ-30,r:34,fill:'#FFD0A6',opacity:.95}));
+      [[300,150,1.6],[1180,130,1.3],[900,190,1]].forEach(c=>{ oW.appendChild(el('ellipse',{cx:c[0],cy:c[1],rx:70*c[2],ry:10*c[2],fill:'#BFE9E3',opacity:.6})); oW.appendChild(el('ellipse',{cx:c[0]+14*c[2],cy:c[1]-10*c[2],rx:40*c[2],ry:13*c[2],fill:'#FBD9E6',opacity:.55}));
+        pth(oK,'M'+f1(c[0]-62*c[2])+' '+c[1]+'c4 -14 24 -18 30 -9c4 -15 30 -16 34 -5c8 -12 32 -8 32 6c10 -3 18 3 16 9',{'stroke-width':1,'stroke-opacity':.45}); });
+      oW.appendChild(el('rect',{x:0,y:HZ,width:1600,height:130,fill:'#81D8D0',opacity:.55}));
+      oW.appendChild(el('rect',{x:0,y:HZ,width:1600,height:8,fill:'#D9F2EE',opacity:.85}));
+      for(let i=0;i<7;i++) oW.appendChild(el('ellipse',{cx:f1(660+jit(10)),cy:f1(HZ+8+i*12),rx:f1(46-i*5),ry:3,fill:'#FFD0A6',opacity:.65}));
+      let wv=''; for(let i=0;i<60;i++){ const x=rnd()*1600, y=HZ+10+rnd()*110, s=8+rnd()*12; wv+='M'+f1(x)+' '+f1(y)+'q'+f1(s/2)+' -3 '+f1(s)+' 0'; } pth(oK,wv,{'stroke-width':.9,'stroke-opacity':.4});
+      pth(oK,ln(0,HZ,1600,HZ,.6),{'stroke-width':.9,'stroke-opacity':.4});
+      const cat=[[0,0],[.08,-.35],[.2,-.75],[.32,-.95],[.42,-.6],[.5,-.5],[.6,-.85],[.72,-1],[.84,-.7],[.94,-.3],[1,0]].map(p=>[1000+380*p[0],HZ+p[1]*26]);
+      const cd='M'+cat.map(p=>f1(p[0])+' '+f1(p[1])).join('L'); oW.appendChild(el('path',{d:cd+'Z',fill:'#B9CFD9',opacity:.9})); pth(oK,cd,{'stroke-width':.9,'stroke-opacity':.5});
+      const sail=el('g',{class:'drift'}); sail.appendChild(el('path',{d:'M880 '+(HZ+30)+'h30l-5 7h-21z',fill:'#fff',stroke:'#1F4347','stroke-width':1,'stroke-opacity':.7})); sail.appendChild(el('path',{d:'M895 '+(HZ+30)+'v-36l14 34zM893 '+(HZ+30)+'l-12 -2l12 -26z',fill:'#fff',stroke:'#1F4347','stroke-width':1,'stroke-opacity':.7})); oL.appendChild(sail);
+      // headlands reaching into the sea on both sides, green on top and sandstone where they drop to the water
+      [[[0,352],[180,344],[330,350],[440,372],[470,392]],[[1600,350],[1420,342],[1280,350],[1170,370],[1140,390]]].forEach(h=>{
+        const top='M'+h.map(p=>f1(p[0])+' '+f1(p[1])).join('L'), face=top+'L'+f1(h[4][0])+' 420L'+f1(h[0][0])+' 420Z';
+        pth(oB,face); oW2.appendChild(el('path',{d:face,fill:'#F2D3B3',opacity:.75})); oW2.appendChild(el('path',{d:top+'L'+f1(h[4][0])+' '+f1(h[4][1]+10)+'L'+f1(h[0][0])+' '+f1(h[0][1]+12)+'Z',fill:'#BFE3C9',opacity:.9}));
+        pth(oK,top,{'stroke-opacity':.6}); let st=''; for(let i=1;i<4;i++) st+=ln(h[0][0],h[0][1]+12+i*14,h[3][0],h[3][1]+10+i*10,1.2); pth(oK,st,{'stroke-width':.8,'stroke-opacity':.35});
+        pth(oK,ln(h[4][0],h[4][1]+8,h[4][0]+(h[0][0]?-30:30),418,1),{stroke:'#fff','stroke-width':2.4,'stroke-opacity':.9}); });
+      const lawn='M0 410 Q400 402 800 404 T1600 410 V470 H0Z'; pth(oB,lawn); oW2.appendChild(el('path',{d:lawn,fill:'#CFE8D6',opacity:.85}));
+      let bl=''; for(let i=0;i<120;i++){ const x=rnd()*1600, y=414+rnd()*40; bl+='M'+f1(x)+' '+f1(y)+'l1 -5M'+f1(x+3)+' '+f1(y)+'l-1 -4'; } pth(oK,bl,{'stroke-width':.7,'stroke-opacity':.35});
+      [[260,430,170,-12,1.6],[390,428,122,10,1.15],[1240,428,140,12,1.3],[1380,432,180,-10,1.7]].forEach(p=>{ const g=el('g',{class:'spalm','data-x':p[0],'data-y':p[1],'data-h':p[2],'data-lean':p[3],'data-sc':p[4]}); svg.insertBefore(g,oL); });
+      // the room: walls around the three arched openings, a crown molding, pilasters, and a stone sill
+      const opens=[[150,540],[600,1000],[1060,1450]], pils=[[540,600],[1000,1060]];
+      let hole=''; opens.forEach(o=>{ const rx=(o[1]-o[0])/2; hole+='M'+o[0]+' '+SILL+'V'+SPR+'A'+rx+' '+RISE+' 0 0 1 '+o[1]+' '+SPR+'V'+SILL+'Z'; });
+      const wall='M-10 -10H1610V650H-10Z'+hole; rB.appendChild(el('path',{d:wall,'fill-rule':'evenodd'}));
+      rW.appendChild(el('path',{d:wall,'fill-rule':'evenodd',fill:'#FFF0E1',opacity:.95}));
+      rW.appendChild(el('rect',{x:-10,y:-10,width:1620,height:44,fill:'#F2D3B3',opacity:.45}));
+      rW.appendChild(el('rect',{x:-10,y:SILL,width:1620,height:80,fill:'#F7E3CE',opacity:.7}));
+      let k=ln(-10,34,1610,34,.8)+ln(-10,42,1610,42,.8)+ln(-10,SILL,1610,SILL,.6)+ln(-10,SILL+8,1610,SILL+8,.6);
+      opens.forEach(o=>{ const [a,b]=o, rx=(b-a)/2, m=(a+b)/2, i=10;
+        k+='M'+a+' '+SILL+'V'+SPR+'A'+rx+' '+RISE+' 0 0 1 '+b+' '+SPR+'V'+SILL;
+        k+='M'+(a+i)+' '+SILL+'V'+SPR+'A'+(rx-i)+' '+(RISE-i)+' 0 0 1 '+(b-i)+' '+SPR+'V'+SILL;
+        k+=ln(a+i,SPR,b-i,SPR,.6)+ln(a+i,SPR+8,b-i,SPR+8,.6);
+        for(let j=1;j<3;j++){ const x=a+i+(b-a-2*i)*j/3; k+=ln(x,SPR+8,x,SILL,.6); }
+        for(let j=1;j<6;j++){ const an=Math.PI*j/6; k+='M'+m+' '+SPR+'L'+f1(m-Math.cos(an)*(rx-i))+' '+f1(SPR-Math.sin(an)*(RISE-i)); }
+        k+='M'+f1(m-26)+' '+SPR+'A26 18 0 0 1 '+f1(m+26)+' '+SPR;
+        rW.appendChild(el('path',{d:'M'+a+' '+SPR+'A'+rx+' '+RISE+' 0 0 1 '+b+' '+SPR+'h-'+i+'A'+(rx-i)+' '+(RISE-i)+' 0 0 0 '+(a+i)+' '+SPR+'Z',fill:'#E9C1A6',opacity:.4}));
+        // a little sheen on the glass
+        pth(oK,'M'+f1(a+60)+' '+(SPR+60)+'l40 -40M'+f1(a+74)+' '+(SPR+64)+'l26 -26M'+f1(b-120)+' '+(SPR+150)+'l40 -40',{stroke:'#fff','stroke-width':3,'stroke-opacity':.7}); });
+      pils.concat([[100,150],[1450,1500]]).forEach(q=>{ const [a,b]=q; rW.appendChild(el('rect',{x:a,y:42,width:b-a,height:SILL-42,fill:'#F7E3CE',opacity:.95})); rW.appendChild(el('rect',{x:b-10,y:42,width:10,height:SILL-42,fill:'#E9C1A6',opacity:.4}));
+        k+=ln(a,42,a,SILL,.5)+ln(b,42,b,SILL,.5)+'M'+(a-6)+' '+(SPR-12)+'h'+(b-a+12)+'M'+(a-6)+' '+(SPR-4)+'h'+(b-a+12)+'M'+(a-4)+' '+(SILL-18)+'h'+(b-a+8); });
+      pth(rK,k,{'stroke-width':1.1,'stroke-opacity':.6});
+      // drapes tied back at each side of every window
+      opens.forEach(o=>[[o[0],1],[o[1],-1]].forEach(e=>{ const [x,s]=e, tie=SILL-120;
+        const d='M'+f1(x-s*8)+' 46C'+f1(x+s*30)+' 70 '+f1(x+s*42)+' 160 '+f1(x+s*26)+' '+tie+'C'+f1(x+s*40)+' '+(tie+40)+' '+f1(x+s*46)+' '+(SILL-20)+' '+f1(x+s*30)+' '+(SILL+20)+'L'+f1(x-s*8)+' '+(SILL+20)+'Z';
+        rB.appendChild(el('path',{d:d})); rW.appendChild(el('path',{d:d,fill:'#FBE3EA',opacity:.75})); rW.appendChild(el('path',{d:'M'+f1(x-s*8)+' 46C'+f1(x+s*10)+' 90 '+f1(x+s*16)+' 200 '+f1(x+s*12)+' '+tie+'L'+f1(x-s*8)+' '+tie+'Z',fill:'#81D8D0',opacity:.25}));
+        pth(rK,d,{'stroke-opacity':.6}); pth(rK,'M'+f1(x+s*6)+' 60C'+f1(x+s*20)+' 140 '+f1(x+s*22)+' 220 '+f1(x+s*16)+' '+tie+'M'+f1(x+s*20)+' '+(tie+16)+'C'+f1(x+s*30)+' '+(tie+60)+' '+f1(x+s*30)+' '+(SILL-10)+' '+f1(x+s*20)+' '+(SILL+16),{'stroke-width':.9,'stroke-opacity':.4});
+        rW.appendChild(el('ellipse',{cx:f1(x+s*28),cy:tie,rx:12,ry:5,fill:'#E9C88A',opacity:.9})); pth(rK,'M'+f1(x+s*16)+' '+tie+'a12 5 0 1 0 24 0a12 5 0 1 0 -24 0',{'stroke-width':.9,'stroke-opacity':.6}); }));
+      // sconces on the pilasters
+      pils.forEach(q=>{ const x=(q[0]+q[1])/2, y=250; rG.appendChild(el('circle',{cx:x,cy:y-14,r:26,fill:'#FFD25E',opacity:.45}));
+        pth(rK,'M'+(x-10)+' '+(y+10)+'q10 7 20 0M'+x+' '+(y+13)+'v12M'+(x-6)+' '+(y+9)+'v-18l6 -7l6 7v18',{fill:'#FFF6D8','stroke-width':1}); rL.appendChild(el('path',{class:'flame',d:'M'+(x-2)+' '+(y-8)+'c-1 -3 2 -5 2 -8c1 3 2 5 0 8z',fill:'#FFD25E'})); });
+      // candle chandeliers
+      [340,800,1260].forEach(x=>{ const y=150; rG.appendChild(el('ellipse',{cx:x,cy:y-14,rx:70,ry:34,fill:'#FFD25E',opacity:.35}));
+        let c='M'+x+' -10V'+(y-46)+'M'+(x-6)+' '+(y-46)+'h12l-6 8z'+'M'+(x-44)+' '+y+'a44 8 0 1 0 88 0a44 8 0 1 0 -88 0M'+x+' '+(y-38)+'C'+(x-20)+' '+(y-30)+' '+(x-40)+' '+(y-14)+' '+(x-44)+' '+y+'M'+x+' '+(y-38)+'C'+(x+20)+' '+(y-30)+' '+(x+40)+' '+(y-14)+' '+(x+44)+' '+y+'M'+x+' '+(y-38)+'V'+(y+16)+'m-4 0h8';
+        rW.appendChild(el('ellipse',{cx:x,cy:y,rx:44,ry:8,fill:'#E9C88A',opacity:.85}));
+        [-40,-20,0,20,40].forEach((dx,i)=>{ const cx=x+dx, cy=y-2-(i%2?4:0); c+='M'+(cx-2.4)+' '+cy+'v-14h4.8v14'; rL.appendChild(el('path',{class:'flame',d:'M'+(cx-1.6)+' '+(cy-15)+'c-.8 -2.4 1.6 -3.6 1.6 -6c.8 2 1.6 3.6 0 6z',fill:'#FFD25E'})); rG.appendChild(el('circle',{cx:cx,cy:cy-18,r:7,fill:'#FFD25E',opacity:.5})); });
+        pth(rK,c,{'stroke-width':1.1,'stroke-opacity':.7}); });
+      // gold chairs across the table, their backs toward us
+      let ch=''; for(let x=70;x<1600;x+=150){ const t=448, b2=TAB-4; ch+='M'+(x-22)+' '+b2+'V'+(t+8)+'Q'+(x-22)+' '+t+' '+(x-14)+' '+t+'H'+(x+14)+'Q'+(x+22)+' '+t+' '+(x+22)+' '+(t+8)+'V'+b2;
+        for(let j=1;j<4;j++) ch+='M'+(x-22)+' '+(t+j*16)+'H'+(x+22); for(let j=-1;j<=1;j++) ch+='M'+(x+j*9)+' '+(t+2)+'V'+(t+48);
+        rW.appendChild(el('path',{d:'M'+(x-22)+' '+b2+'V'+t+'H'+(x+22)+'V'+b2+'Z',fill:'#E9C88A',opacity:.35})); }
+      pth(rK,ch,{stroke:'#B68A3E','stroke-width':1.6,'stroke-opacity':.8});
+      // the table: a long white cloth, place settings, candles in hurricane glasses, low white and blush flowers with greenery
+      const cloth='M-10 '+TAB+'H1610V650H-10Z'; rB.appendChild(el('path',{d:cloth})); rW.appendChild(el('path',{d:cloth,fill:'#FFFDF9',opacity:.9}));
+      rW.appendChild(el('rect',{x:-10,y:TAB+22,width:1620,height:14,fill:'#E9DCCF',opacity:.5}));
+      let t=ln(-10,TAB,1610,TAB,.5)+ln(-10,TAB+22,1610,TAB+22,.5); for(let x=0;x<1610;x+=90) t+=ln(x,TAB+24,x+jit(8),650,1.5);
+      pth(rK,t,{'stroke-width':.9,'stroke-opacity':.4});
+      let s='';
+      for(let x=70;x<1600;x+=150){
+        s+='M'+(x-30)+' '+(TAB+8)+'a30 6 0 1 0 60 0a30 6 0 1 0 -60 0M'+(x-18)+' '+(TAB+7)+'a18 3.4 0 1 0 36 0a18 3.4 0 1 0 -36 0';
+        s+='M'+(x+44)+' '+(TAB+4)+'v-18M'+(x+38)+' '+(TAB+4)+'h12M'+(x+35)+' '+(TAB-14)+'q9 9 18 0z';
+        s+='M'+(x+60)+' '+(TAB+4)+'v-14M'+(x+55)+' '+(TAB+4)+'h10M'+(x+55)+' '+(TAB-10)+'c0 -12 10 -12 10 -20h-10c0 8 0 12 0 20z';
+        rW.appendChild(el('path',{d:'M'+(x+55.6)+' '+(TAB-15)+'h8.8c0 4 -1.2 5 -4.4 6c-3.2 -1 -4.4 -2 -4.4 -6z',fill:'#E8B4C0',opacity:.75}));
+      }
+      for(let x=145;x<1600;x+=300){   // hurricanes and flowers between the places
+        [-34,34].forEach(dx=>{ const cx=x+dx; rG.appendChild(el('circle',{cx:cx,cy:TAB-26,r:20,fill:'#FFD25E',opacity:.45}));
+          s+='M'+(cx-10)+' '+TAB+'v-36c0 -5 20 -5 20 0v36M'+(cx-4)+' '+TAB+'v-18h8v18';
+          rL.appendChild(el('path',{class:'flame',d:'M'+(cx-2)+' '+(TAB-20)+'c-1 -3 2 -5 2 -8c1 3 2 5 0 8z',fill:'#FFD25E'})); });
+        for(let i=0;i<9;i++){ const lx=x+jit(60), ly=TAB-6-rnd()*10; rG.appendChild(el('ellipse',{cx:f1(lx),cy:f1(ly),rx:11,ry:4.4,fill:'#6FD0BC',opacity:.75,transform:'rotate('+f1(jit(60))+' '+f1(lx)+' '+f1(ly)+')'})); }
+        for(let i=0;i<6;i++){ const rx2=x-22+i*9+jit(3), ry2=TAB-10-(i%2)*7+jit(2), r=6+rnd()*2;
+          rK.appendChild(el('path',{d:'M'+f1(rx2-r)+' '+f1(ry2)+'a'+f1(r)+' '+f1(r)+' 0 1 0 '+f1(2*r)+' 0a'+f1(r)+' '+f1(r)+' 0 1 0 '+f1(-2*r)+' 0M'+f1(rx2-r*.45)+' '+f1(ry2)+'q'+f1(r*.45)+' '+f1(-r*.7)+' '+f1(r*.9)+' 0M'+f1(rx2-r*.2)+' '+f1(ry2+r*.4)+'q'+f1(r*.3)+' '+f1(-r*.3)+' '+f1(r*.5)+' 0',fill:i===1||i===4?'#FBD9E6':'#fff','stroke-width':.9,'stroke-opacity':.65})); }
+      }
+      pth(rK,s,{'stroke-width':1,'stroke-opacity':.65});
+    })(document.querySelector('.room svg'));
   })();
+
 
   /* ---- Our story portraits: palms drawn like the hero's, the same ink wobble, and loops that only run when you can see them ---- */
   (function(){
