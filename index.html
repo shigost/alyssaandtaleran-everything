@@ -539,7 +539,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
           <svg class="flourish" viewBox="0 0 140 16" aria-hidden="true"><g fill="none" stroke="url(#foilG)" stroke-width="1" stroke-linecap="round">
             <path d="M52 8 C40 8 28 8 16 8 C10 8 6 5.5 8 3.2 C9.6 1.4 12.6 2.6 11.6 4.8"/><path d="M88 8 C100 8 112 8 124 8 C130 8 134 5.5 132 3.2 C130.4 1.4 127.4 2.6 128.4 4.8"/>
             <path d="M70 3.2 L74.8 8 L70 12.8 L65.2 8 Z" fill="url(#foilG)" stroke="none"/><path d="M59 8 h.1 M81 8 h.1" stroke-width="2.2"/></g></svg>
-          <p class="inv-place">Waldorf Astoria<br>Monarch Beach<br>Dana Point, California</p>
+          <p class="inv-place">The Clemente Room<br>Waldorf Astoria<br>Monarch Beach, Dana Point</p>
           <p class="inv-caps" id="heroYear">Two thousand twenty-six</p>
           <p class="inv-note" id="heroDate">Saturday, December 19, 2026</p>
       </div></div>
@@ -710,7 +710,7 @@ const SITE = {
           Him: slim dark tuxedo, black hair with a side part and one small curl falling forward.
           Her: fitted white midi dress with a sweetheart neckline, long wavy brunette hair down her back, a soft round
           face that slopes in with no hard chin, pink pointed heels. Feet at y = 0. Every part is tagged H (him) or S (her). ---- */
-  const CPL={SKIN:'#F2CDB2',TSKIN:'#D6A27C',HAIR:'#3B271E',HAIR3:'#4A3125',HAIR2:'#9A6A4E',HAIRB:'#141317',INKC:'#1F4347',SUIT:'#22313A',SUIT2:'#3A4E58'};
+  const CPL={SKIN:'#F2CDB2',TSKIN:'#D6A27C',HAIR:'#3B271E',HAIR3:'#4A3125',HAIR2:'#9A6A4E',HAIRB:'#141317',DRESS:'#C9303E',DRESS2:'#7E1424',INKC:'#1F4347',SUIT:'#22313A',SUIT2:'#3A4E58'};
   function coupleSpec(){ const C=CPL; let T='H'; const S=[], r1=n=>n.toFixed(1),
       f=(d,c,a)=>S.push({p:T,t:'f',d,c,a:a==null?1:a}), w=(d,c,a)=>S.push({p:T,t:'w',d,c,a}), k=(d,wd,a,c,A)=>S.push({p:T,t:'k',d,w:wd,a,c:c||C.INKC,A:A==null?.2:A}),
       fe=(e,c,a)=>S.push({p:T,t:'f',e,c,a:a==null?1:a}), we=(e,c,a)=>S.push({p:T,t:'w',e,c,a});
@@ -746,16 +746,17 @@ const SITE = {
       SPROF='M14.6 -287.6 C14.2 -286.4 14 -285 14 -283.6 C13.4 -281.8 12.2 -279.6 11.4 -277.6 C11.8 -276.6 12.6 -276 13.4 -275.6 C12.8 -274.8 13 -274 13.8 -273.4 C13.2 -272.8 13.2 -272 14 -271.4 C14.6 -270.2 15.6 -268.4 17 -266.6 C18.4 -265 19.6 -264.4 20.6 -264',
       CROWN='M14.6 -287.6 C13.4 -296.6 19 -302 27 -302 C36.6 -302 41.6 -295 41.6 -285 C41.6 -279 41 -273.6 39.6 -268.6 C38 -273 36 -277.4 33 -280 C30 -282.6 26 -284 22.6 -287.4 C20.4 -289.6 18 -291 16.4 -290.8 C15.6 -290 15 -289 14.6 -287.6 Z',
       SWOOP='M15 -289.6 C18 -298 28 -301.6 36.6 -296.6 C29.4 -297.6 23.4 -295.6 18.6 -289.4 Z',
-      CSTR='M17.6 -292 C22 -298 30 -300 37 -296 M24 -300.4 C33 -299.6 39.6 -293 40.6 -283 C41 -277 40.6 -272 39.4 -268.6 M21 -296 C27 -294 32 -289 34.6 -281 M28 -301.6 C35.6 -299 39.4 -292 40 -284',
-      SARM='M6 -251 C2 -246 .6 -238 .4 -228 C.2 -218 .6 -208 1.6 -200 C2.6 -192 3.6 -184 4.4 -178 C4.6 -174 4.4 -170 5.4 -167 C6.6 -165.4 8.4 -166 8.6 -168.4 C8.8 -171 8.4 -174.4 8.6 -178 C8.4 -184 7.6 -192 6.8 -200 C6.2 -208 6.4 -216 7 -224 C7.6 -232 9 -240 11 -246 Z';
+      CSTR='M17.6 -292 C22 -298 30 -300 37 -296 M24 -300.4 C33 -299.6 39.6 -293 40.6 -283 C41 -277 40.6 -272 39.4 -268.6 M21 -296 C27 -294 32 -289 34.6 -281 M28 -301.6 C35.6 -299 39.4 -292 40 -284';
+    const SARM='M35 -252 C40.6 -248.6 43.8 -241 44.4 -229 C44.8 -219 45 -208 46 -198 C47 -190 48.6 -182 49.4 -176 C50.6 -172 50.8 -167 49.2 -164.4 C47.8 -162.8 45.8 -163.4 45.2 -165.6 C44.8 -168 44.6 -171.4 44.4 -175 C43.6 -182 42 -190 41 -198 C40 -208 39.6 -218 39.2 -228 C38.8 -237 37.2 -244 33.4 -247.6 Z';
     const mass=lock(34,-286,124,5,22,.9,16,82), locks=[lock(37,-284,122,5.6,10,0,16,70),lock(32,-282,128,6,10,1.5,20,76),lock(40,-280,102,5,8,.6,15,60),lock(30,-278,108,5.2,8,2.4,21,66)];
-    T='S'; f(SLEG,C.SKIN); f(SSHO,'#E59AB2'); f(STOR,C.SKIN); f(DRESS,'#FFFFFF');
+    T='S'; f(SLEG,C.SKIN); f(SSHO,'#E59AB2'); f(STOR,C.SKIN); f(DRESS,C.DRESS);
     T='H'; f(JKT,C.SUIT); f(LSLV,C.SUIT); f(LHAND,C.TSKIN); f('M-15.6 -268 L-10.5 -248 L-6 -268 Z','#fff');
     f('M-17 -266.8 l6.5 3.2 l6.5 -3.2 v7 l-6.5 -3.2 l-6.5 3.2 z','#101518'); f('M-11.9 -265.2 h2.8 v3.6 h-2.8 z','#101518'); f('M-34.6 -238 l7 -1.4 l-2.4 4.6 z','#81D8D0');
     f(HNECK,C.TSKIN); f(HHEAD,C.TSKIN); f(HHAIR,C.HAIRB); f(HEAR,C.TSKIN);
     T='S'; f(SNECK,C.SKIN); f(mass[0],C.HAIR); f(SHEAD,C.SKIN);
     locks.forEach((l,i)=>f(l[0],i%2?C.HAIR3:C.HAIR)); f(CROWN,C.HAIR); f(SWOOP,C.HAIR3); const BHAND='M-50.2 -214 C-53.2 -212.6 -54.2 -208.6 -53 -205.4 C-52 -203 -49.4 -202.4 -47.2 -203.6 C-46 -206 -46 -210 -47 -213 C-48 -214.2 -49.2 -214.4 -50.2 -214 Z';
-    S.push({p:'S',t:'f',top:1,d:SARM,c:C.SKIN,a:1},{p:'S',t:'k',top:1,d:SARM,w:.8,a:.65,c:C.INKC,A:.2},{p:'S',t:'k',top:1,d:'M5.6 -170 l.4 3.4 M7 -170.4 l.2 3.6',w:.5,a:.5,c:C.INKC,A:0},{p:'S',t:'f',top:1,e:[6.6,-165.6,.9,.9,0],c:'#FFE7A6',a:1},
+    S.push({p:'S',t:'f',top:1,d:SARM,c:C.SKIN,a:1},{p:'S',t:'k',top:1,d:SARM,w:.8,a:.65,c:C.INKC,A:.2},{p:'S',t:'k',top:1,d:'M45.6 -169.6 l.6 3.2 M47.2 -169.8 l.4 3.4',w:.5,a:.5,c:C.INKC,A:0},
+      {p:'S',t:'f',top:1,e:[46.2,-168.2,1.1,1.1,0],c:'#FFE7A6',a:1},{p:'S',t:'k',top:1,e:[46.2,-168.2,1.1,1.1,0],w:.4,a:.6,c:'#B98A3A',A:0},
       {p:'S',t:'f',top:1,d:BHAND,c:C.SKIN,a:1},{p:'S',t:'k',top:1,d:BHAND+'M-52.8 -208.6 l2.6 .4 M-52.6 -206 l2.6 .2',w:.7,a:.6,c:C.INKC,A:0});
     f('M13.4 -274.8 q.9 .5 1.8 .2 q-.2 1.5 -1.1 1.8 q-.7 -.7 -.7 -2 Z','#C25F78',.85);
     /* ---------- watercolor shading ---------- */
@@ -765,10 +766,10 @@ const SITE = {
     w('M-19 -170 C-14 -120 -8 -66 -3 -10 L2 -10 C-1 -66 -4 -120 -8 -170 Z',C.SUIT2,.35);
     we([-2.4,-287,3,1.8,0],'#E09478',.35); w('M-24 -292 C-21 -285 -15 -280.6 -9.6 -278.6 C-14 -282 -18 -288 -20 -296 Z','#B9805C',.3);
     w('M-22 -310 C-16 -315 -6 -316 1 -311 C-6 -312 -14 -311 -22 -306 Z','#6E7C86',.5);
-    T='S'; w('M36.4 -199 C42.6 -190 48.6 -178 49.4 -166 C50 -144 52.6 -110 56 -74 C50 -71 44 -70 40 -70 C42 -110 40 -160 32 -199 Z','#81D8D0',.42);
-    w('M34 -238 C37.6 -230 37.6 -218 35 -206 L36.6 -212 C39.4 -222 40.4 -232 38.6 -240 Z','#81D8D0',.35);
-    w('M5 -234 C4 -228 6 -218 11.6 -212 C11 -220 9 -228 8 -236 Z','#81D8D0',.25); w('M0 -72 C16 -66 42 -66 56 -74 C42 -70 16 -70 0 -72 Z','#81D8D0',.4);
-    w('M15.6 -199 C11 -190 6 -178 5 -164 C4 -140 2 -106 0 -72 C4 -71 7 -70.6 9 -70.4 C10 -110 12 -160 15.6 -199 Z','#FFD0A6',.22);
+    T='S'; w('M36.4 -199 C42.6 -190 48.6 -178 49.4 -166 C50 -144 52.6 -110 56 -74 C50 -71 44 -70 40 -70 C42 -110 40 -160 32 -199 Z',C.DRESS2,.42);
+    w('M34 -238 C37.6 -230 37.6 -218 35 -206 L36.6 -212 C39.4 -222 40.4 -232 38.6 -240 Z',C.DRESS2,.35);
+    w('M5 -234 C4 -228 6 -218 11.6 -212 C11 -220 9 -228 8 -236 Z',C.DRESS2,.25); w('M0 -72 C16 -66 42 -66 56 -74 C42 -70 16 -70 0 -72 Z',C.DRESS2,.4);
+    w('M15.6 -199 C11 -190 6 -178 5 -164 C4 -140 2 -106 0 -72 C4 -71 7 -70.6 9 -70.4 C10 -110 12 -160 15.6 -199 Z','#F27A80',.3);
     we([20.4,-273.6,3.6,2.4,0],'#F4A9C0',.6); w('M24 -297 C32 -297 38 -291 38 -282 C38 -273 33 -266 26 -264 C31 -270 33 -280 30 -290 Z','#D99A84',.25);
     w('M26 -261 C27 -264 28.4 -266 30 -268 L30 -261 Z','#D99A84',.3); w('M18 -262 C20 -258 26 -257 30 -262 C28 -257 22 -256.4 18 -262 Z','#D99A84',.3);
     mass.length&&w(mass[0],C.HAIR2,.25); locks.forEach((l,i)=>{ if(i%2===0) w(l[0],C.HAIR2,.28); }); w(CROWN,C.HAIR2,.25);
@@ -1674,7 +1675,7 @@ const SITE = {
       lights(S,[[-5,40],[150,74],[305,36]],13,1); lights(S,[[-5,86],[150,112],[305,84]],13,1);
       S.W2.appendChild(el('ellipse',{cx:122,cy:384,rx:48,ry:6,fill:'#E9C1A6',opacity:.4}));
       const G=el('g',{transform:'translate(112 386) scale(.62)'}); svg.appendChild(G); drawCouple(G);
-      const sp=el('g',{class:'spark'}); sp.appendChild(el('path',{d:'M117.4 277.6 l.9 2.5 l2.5 .9 l-2.5 .9 l-.9 2.5 l-.9 -2.5 l-2.5 -.9 l2.5 -.9 z',fill:'#FFD25E',stroke:'#D9895A','stroke-width':.4})); svg.appendChild(sp);
+      const sp=el('g',{class:'spark'}); sp.appendChild(el('path',{d:'M143.4 275.4 l.9 2.5 l2.5 .9 l-2.5 .9 l-.9 2.5 l-.9 -2.5 l-2.5 -.9 l2.5 -.9 z',fill:'#FFD25E',stroke:'#D9895A','stroke-width':.4})); svg.appendChild(sp);
     })(svgs[0]);
 
 
