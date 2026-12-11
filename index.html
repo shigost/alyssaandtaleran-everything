@@ -157,7 +157,7 @@ ol,ul{padding:0;list-style:none}
 .flora.flankfl{--fw:min(44vw,420px,60vh);visibility:hidden;transform-origin:50% 100%}
 .flora.flankfl.r{right:0}
 /* where the browser can tie an animation straight to scrolling, the big planters glide in without any script (smooth on phones) */
-.sdt .flora.flankfl{visibility:visible;animation:flankL linear both;animation-timeline:scroll(root);animation-range:0px 55svh}
+.sdt .flora.flankfl{visibility:visible;animation:flankL ease-out both;animation-timeline:scroll(root);animation-range:0px 40svh}
 .sdt .flora.flankfl.r{animation-name:flankR}
 .flora.flankfl{padding-bottom:0;bottom:-5%}.flora.flankfl .pot{display:none}
 /* the first planters only ease forward a little; the big plants coming in from the sides do most of the moving */
@@ -174,8 +174,8 @@ ol,ul{padding:0;list-style:none}
   .stage:not(.spinning):not(.flipside) .card{transform-style:flat}
   html.scrolling #top *{animation-play-state:paused!important}
 }
-@keyframes flankL{from{transform:translateX(-105%) scale(.95)}to{transform:translateX(-30%) scale(1.75)}}
-@keyframes flankR{from{transform:translateX(105%) scale(.95) scaleX(-1)}to{transform:translateX(30%) scale(1.75) scaleX(-1)}}
+@keyframes flankL{from{transform:translateX(-100%) scale(2.2)}to{transform:translateX(-22%) scale(1.3)}}
+@keyframes flankR{from{transform:translateX(100%) scale(2.2) scaleX(-1)}to{transform:translateX(22%) scale(1.3) scaleX(-1)}}
 .flora.x.l{left:15vw;--fw:min(30vw,240px,40vh)}
 .flora.x.r{right:15vw;--fw:min(30vw,240px,40vh)}
 .palms.x{--pw:min(24vw,260px,36vh)}
@@ -1379,17 +1379,18 @@ const SITE = {
     const sv=seed;
     // a deeper layer of leaves behind, pale and in shade, so the cluster has depth
     const back={0:[[20,246,-70,130,30],[50,246,-40,110,26]],1:[[16,246,-74,124,28],[52,246,-44,104,24]],2:[[14,246,-66,150,34],[60,246,-34,120,28],[-8,240,-104,100,26]],3:[[10,246,-72,140,32],[64,246,-30,116,26],[-6,240,-100,96,24]]}[k]||[];
-    back.forEach(L=>{ const [shape]=leaf(L[0],L[1],L[2],L[3],L[4]); K.appendChild(el('path',{d:shape,fill:'#EEF8F5','stroke-opacity':'.45'})); Wg.appendChild(el('path',{d:shape,fill:'#3FAF95',opacity:'.32',transform:'translate(3 3)'})); });
+    back.forEach(L=>{ const [shape]=leaf(L[0],L[1],L[2],L[3],L[4]); K.appendChild(el('path',{d:shape,fill:'#A9D9CB',stroke:'none'})); Wg.appendChild(el('path',{d:shape,fill:'#3FAF95',opacity:'.35'})); K.appendChild(el('path',{d:shape,fill:'none','stroke-opacity':'.5'})); });
     if(k>1) seed=sv; const sv2=seed;
     const front={0:[[8,244,-80,158,38],[30,246,-57,168,36],[64,246,-24,128,30],[-4,236,-98,96,26]],1:[[4,244,-84,150,36],[26,246,-60,150,34],[70,246,-28,120,28]],
       2:[[0,244,-74,196,46],[28,246,-50,178,40],[-6,240,-94,136,34],[80,246,-20,120,28]],3:[[6,244,-78,186,44],[40,246,-42,156,36],[-2,238,-100,126,30]]}[k];
     front.forEach(L=>{
       const [shape,veins]=leaf(L[0],L[1],L[2],L[3],L[4]), a=L[2]*Math.PI/180, ux=Math.cos(a), uy=Math.sin(a), px=-uy, py=ux, x=L[0], y=L[1], tip=[x+ux*L[3],y+uy*L[3]], c1=[x+ux*L[3]*.45+px*L[4],y+uy*L[3]*.45+py*L[4]];
-      K.appendChild(el('path',{d:shape}));
-      // shade on one half of the leaf, from the midrib out, and a warm glint along the other edge
-      Wg.appendChild(el('path',{d:'M'+f1(x)+' '+f1(y)+'Q'+f1(c1[0])+' '+f1(c1[1])+' '+f1(tip[0])+' '+f1(tip[1])+'L'+f1(x)+' '+f1(y)+'Z',fill:'#2E9C86',opacity:'.3'}));
+      K.appendChild(el('path',{d:shape,fill:'#CDECE2',stroke:'none'}));
+      Wg.appendChild(el('path',{d:shape,fill:'#63CBB2',opacity:'.45'}));
+      // shade on one half of the leaf, from the midrib out
+      Wg.appendChild(el('path',{d:'M'+f1(x)+' '+f1(y)+'Q'+f1(c1[0])+' '+f1(c1[1])+' '+f1(tip[0])+' '+f1(tip[1])+'L'+f1(x)+' '+f1(y)+'Z',fill:'#2E9C86',opacity:'.32'}));
+      K.appendChild(el('path',{d:shape,fill:'none'}));
       K.appendChild(el('path',{d:veins,fill:'none','stroke-width':'1','stroke-opacity':'.7'}));
-      Wg.appendChild(el('path',{d:shape,fill:'#63CBB2',opacity:'.5',transform:'translate(5 4)'}));
     });
     if(k===1){ hibiscus(K,Wg,150,208,23,2.1); plumeria(K,Wg,90,168,27,.4,1); plumeria(K,Wg,46,116,19,1.2,0); plumeria(K,Wg,120,128,15,2.6,1); bud(K,Wg,176,170,5); bud(K,Wg,74,84,4); }
     else if(k===0){ hibiscus(K,Wg,44,104,21,2.4); plumeria(K,Wg,96,160,29,.2,1); plumeria(K,Wg,152,204,22,1.5,0); plumeria(K,Wg,132,132,15,.9,1); plumeria(K,Wg,60,190,16,3,0); bud(K,Wg,176,168,5); bud(K,Wg,92,90,4); }
@@ -1551,7 +1552,7 @@ const SITE = {
       g.appendChild(c); n.setAttribute('stroke','none'); });
     dest.appendChild(g);
   }
-  document.querySelectorAll('.flora svg').forEach(svg=>liftInk(svg.querySelector('.k'),svg));
+  // the corner plants keep each leaf's ink with its own leaf, so a leaf in front covers the lines of the ones behind it
 
   /* ---- Paper: two different stocks, painted once on a small canvas and tiled ----
           invitation = soft cotton with fine grain and stray fibers; envelope = fine woven stock in the faintest Tiffany blue */
@@ -2290,7 +2291,7 @@ const SITE = {
       // the plants nearest us grow as we step back, and more fronds and blooms come into the edges of the frame
       const fg=1+.22*e;
       [...flora,...palms].forEach(f=>{ if(f.x) f.el.style.visibility=e>.01?'visible':'hidden'; });
-      flora.forEach(f=>{ if(f.side){ if(sdt) return; f.el.style.visibility=e>.02?'visible':'hidden'; const ee=Math.min(1,e*1.5), dx=((1-ee)*105+30*ee)*(f.r?1:-1); f.el.style.transform='translateX('+dx.toFixed(1)+'%) scale('+(.95+.8*ee).toFixed(3)+')'+(f.r?' scaleX(-1)':''); return; }
+      flora.forEach(f=>{ if(f.side){ if(sdt) return; f.el.style.visibility=e>.02?'visible':'hidden'; const ee=Math.min(1,e*2), dx=((1-ee)*100+22*ee)*(f.r?1:-1); f.el.style.transform='translateX('+dx.toFixed(1)+'%) scale('+(2.2-.9*ee).toFixed(3)+')'+(f.r?' scaleX(-1)':''); return; }
         if(!f.x){ if(sdt) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+'scale('+(1+.1*e).toFixed(3)+')'; return; } f.el.style.transform=(f.r?'scaleX(-1) ':'')+'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')'; });
       palms.forEach(f=>{ if(!f.x) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
     const sdt=!reduce&&window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()'); if(sdt) document.documentElement.classList.add('sdt');
