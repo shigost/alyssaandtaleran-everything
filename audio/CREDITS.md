@@ -5,7 +5,7 @@ earlier uploader, then loudness-normalised and re-encoded to AAC (`.m4a`) for th
 They are fetched only when a guest turns the sound on.
 
 - `dining-room.m4a`: "Café Atmo_loop.wav" by hannagreen, https://freesound.org/s/394702/ (a 28-second excerpt, 0:49 to 1:19, looped),
-  licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (attribution required; changes: excerpt looped, filtered, loudness normalised, re-encoded).
+  licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (attribution required; changes: excerpt looped, filtered and softened (compressed, clatter tamed), loudness normalised, re-encoded).
 - `sea.m4a`: "(Loop) By the Sea" by plasterbrain, https://freesound.org/s/464918/,
   CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/
 

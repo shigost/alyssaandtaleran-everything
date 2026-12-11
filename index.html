@@ -2539,7 +2539,7 @@ const SITE = {
         for(let i=0;i<n;i++){ l=(l+.02*(Math.random()*2-1))/1.02; d[i]=l*3.5; }
         const s=ctx.createBufferSource(); s.buffer=b; s.loop=true; const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=380; s.connect(f); f.connect(gain(.35,outBus)); s.start(); });
       // a real dining room: people talking, cutlery, glasses
-      bed('audio/dining-room.m4a',inBus,.38);
+      bed('audio/dining-room.m4a',inBus,.26);
       // soft bossa nova from the room's speakers, under the chatter: a little muffled, like music across a dining room
       { const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5200; lp.connect(musBus); bed('audio/dinner-music.m4a',lp,1); }
       // the odd gull, far off
@@ -2563,7 +2563,7 @@ const SITE = {
       // the sea and the music carry on through the milestones; the switch to the dining room happens just before dinner comes into view
       const vh=window.innerHeight, a=top-vh*1.15, k=Math.min(1,Math.max(0,(window.scrollY-a)/(vh*.7))), t=ctx.currentTime;
       outBus.gain.setTargetAtTime(k>=.98?0:Math.cos(k*Math.PI/2)**1.5,t,.35); inBus.gain.setTargetAtTime(Math.sin(k*Math.PI/2),t,.35);
-      musBus.gain.setTargetAtTime(.2+.22*k,t,.35); }
+      musBus.gain.setTargetAtTime(.2+.3*k,t,.35); }
     let tk=false; window.addEventListener('scroll',()=>{ if(on&&!tk){ tk=true; requestAnimationFrame(()=>{ tk=false; mix(); }); } },{passive:true});
 
     function set(v){ on=v; btn.classList.toggle('on',v); btn.classList.remove('ask'); btn.setAttribute('aria-pressed',v);
