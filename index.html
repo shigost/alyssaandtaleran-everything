@@ -2078,6 +2078,7 @@ const SITE = {
       if(front) front.setAttribute('transform',T(sb,800,420));
       // the plants nearest us grow as we step back, and more fronds and blooms come into the edges of the frame
       const fg=1+.32*e;
+      [...flora,...palms].forEach(f=>{ if(f.x) f.el.style.visibility=e>.01?'visible':'hidden'; });
       flora.forEach(f=>{ f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); });
       palms.forEach(f=>{ f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
     const flora=[], palms=[];
