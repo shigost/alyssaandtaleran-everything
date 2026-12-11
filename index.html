@@ -106,8 +106,10 @@ ol,ul{padding:0;list-style:none}
 .palms svg{width:100%;height:100%;overflow:visible;transform-origin:0 0;animation:sway 11s ease-in-out infinite alternate}
 .palms.r svg{animation-duration:13s;animation-delay:-4s}
 @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
+html{overflow-x:clip}
 .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:max(clamp(221px,39vh,390px),min(23.8vw,62vh));z-index:-3;display:block;pointer-events:none}
 .scene.zoomy{left:50%;right:auto;max-width:none;transform-origin:50% 100%;will-change:transform}
+@supports (height:1svh){ @media (max-width:759px){ .scene{height:clamp(221px,39svh,390px)} } }
 .scene.live{z-index:-2}
 
 .palms svg,.flora svg,.card,.env-part{will-change:transform}
@@ -1113,13 +1115,18 @@ const SITE = {
   // phones: the scene is drawn whole (as on desktop), starts close in, and pulls back to the full view as you scroll
   (function(){ const sc=$('scene'), hero=$('top'); if(!sc||!hero) return;
     let z0=1, z1=1, on=false, tk=false;
+    // the page width, not innerWidth: iOS can report a wider innerWidth mid-scroll, which used to flip the scene between its two layouts
+    const vw=()=>document.documentElement.clientWidth||window.innerWidth;
     const set=()=>{ tk=false; if(!on) return; const z=z1; sc.style.transform='translateX(-50%) scale('+z.toFixed(4)+')'; const lv=$('sceneLive'); if(lv) lv.style.transform=sc.style.transform; };
-    const layout=()=>{ on=window.innerWidth<760; sc.classList.toggle('zoomy',on);
+    const layout=()=>{ on=vw()<760; sc.classList.toggle('zoomy',on);
       const lv=$('sceneLive'); if(lv){ lv.classList.toggle('zoomy',on); }
-      if(!on){ sc.style.width=''; sc.style.transform=''; if(lv){ lv.style.width=''; lv.style.transform=''; } return; }
-      const h=sc.offsetHeight||sc.getBoundingClientRect().height; if(!h){ on=false; return; } const W=h*1600/520;
-      sc.style.width=W.toFixed(0)+'px'; if(lv) lv.style.width=sc.style.width; z1=Math.min(1,window.innerWidth/W*1.15); set(); };
-    layout(); window.addEventListener('resize',()=>requestAnimationFrame(layout));
+      if(!on){ sc.style.width=''; sc.style.height=''; sc.style.transform=''; if(lv){ lv.style.width=''; lv.style.height=''; lv.style.transform=''; } return; }
+      sc.style.height=''; const h=sc.offsetHeight||sc.getBoundingClientRect().height; if(!h){ on=false; return; } const W=h*1600/520;
+      // the height is pinned in pixels too, so nothing about the scene moves when the iPhone toolbar slides in and out
+      sc.style.height=h.toFixed(0)+'px'; sc.style.width=W.toFixed(0)+'px'; if(lv){ lv.style.width=sc.style.width; lv.style.height=sc.style.height; } z1=Math.min(1,vw()/W*1.15); set(); };
+    // only a change of width re-lays the scene: on iPhones the toolbar showing and hiding as you scroll changes the height,
+    // and re-laying the scene then made it jump between two zooms
+    let lastW=vw(); layout(); window.addEventListener('resize',()=>{ if(vw()===lastW) return; lastW=vw(); requestAnimationFrame(layout); });
     })();
   // how much of the scene this screen shows, so the wings can step in on a phone and still be seen beside the invitation
   const visL=(()=>{ const r=$('scene').getBoundingClientRect(); if(!r.width) return 0; const k=Math.max(r.width/1600,r.height/520); return Math.max(0,800-r.width/k/2); })();
