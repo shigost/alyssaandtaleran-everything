@@ -113,6 +113,8 @@ ol,ul{padding:0;list-style:none}
 .scene .tree{animation:treesway 7s ease-in-out infinite alternate}
 @keyframes treesway{from{transform:rotate(-1.3deg)}to{transform:rotate(1.7deg)}}
 .scene .twk{animation:twk 3.2s ease-in-out infinite alternate}
+.scene .twk.wave{animation:lightwave 4.8s ease-in-out infinite}
+@keyframes lightwave{0%,100%{opacity:.35}45%{opacity:1}55%{opacity:1}}
 @keyframes twk{from{opacity:.95}to{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.scene .twk{animation:none}}
 @keyframes bob{from{transform:translateY(-1.2px) rotate(-.4deg)}to{transform:translateY(1.2px) rotate(.4deg)}}
@@ -134,6 +136,8 @@ ol,ul{padding:0;list-style:none}
 .flora,.palms{transform-origin:0 100%}
 .palms{transform-origin:0 0}
 .flora.x,.palms.x{opacity:.98}
+.flora.flankfl{width:min(44vw,400px,58vh);bottom:-1vh;visibility:hidden;transform-origin:50% 100%}
+.flora.flankfl.r{right:0}
 .flora.x.l{left:15vw;width:min(30vw,240px,40vh)}
 .flora.x.r{right:15vw;width:min(30vw,240px,40vh)}
 .palms.x{--pw:min(24vw,260px,36vh)}
@@ -547,6 +551,8 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
 
   <div class="flora l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
   <div class="flora r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
+  <div class="flora flankfl l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
+  <div class="flora flankfl r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
 
   <div class="stage" id="stage">
     <div class="env-part env-back" aria-hidden="true"></div>
@@ -1099,6 +1105,11 @@ const SITE = {
     bldgs.appendChild(el('path',{d:rails,fill:'none','stroke-opacity':.55,'stroke-width':.6}));
     // a string of lights along the eave
     const ev=[]; for(let i=0;i<=ROOMS;i++){ const z=zs[i]; ev.push([X(z),Y(z,YE)+4/z]); } WEV[side]=ev;
+    // more strands draped along two balcony levels; drawn with the seed put back after, so nothing else in the scene moves
+    { const sv=seed; for(const fy of [YE+(YB-YE)*1/FLOORS-2, YE+(YB-YE)*2/FLOORS-2]){ const pts=[]; for(let i=0;i<=ROOMS;i++){ const z=zs[i]; pts.push([X(z),Y(z,fy)]); }
+        const n0=bulbs.childNodes.length; string(pts,7,0,bldgs,glow,bulbs,2.4);
+        [...bulbs.childNodes].slice(n0).forEach((c,k)=>{ c.setAttribute('class','twk wave'); c.style.animationDelay=(-(k*.18)%4.8).toFixed(2)+'s'; }); }
+      seed=sv; }
     string(ev,8,0,bldgs,glow,bulbs,3);
   }
   wing(-1); wing(1);
@@ -1188,7 +1199,6 @@ const SITE = {
     // each string is tied to the eaves of the two wings, at the same room on each side, and sags across the courtyard
     const hang=(i,mid)=>{ const a=WEV[-1][i], b=WEV[1][i], sag=mid-(a[1]+b[1])/2, pts=[];
       for(let k=0;k<=8;k++){ const t=k/8; pts.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t+sag*4*t*(1-t)]); } return pts; };
-    string(hang(1,60),9,0,bldgs,glow,bulbs,10); string(hang(3,96),9,0,bldgs,glow,bulbs,8);
     seed=s1;
   })();
 
@@ -1300,14 +1310,26 @@ const SITE = {
     const [fi,fw]=frond(-6,244,k?-40:-46,236,26,12,52);
     Wg.appendChild(el('path',{d:fw,fill:'#81D8D0','fill-opacity':'.4',transform:'translate(8 6)'}));
     K.appendChild(el('path',{d:fi,fill:'none'}));
-    (k?[[4,244,-84,150,36],[26,246,-60,150,34],[70,246,-28,120,28]]:[[8,244,-80,158,38],[30,246,-57,168,36],[64,246,-24,128,30],[-4,236,-98,96,26]]).forEach(L=>{
-      const [shape,veins]=leaf(L[0],L[1],L[2],L[3],L[4]);
+    const sv=seed;
+    // a deeper layer of leaves behind, pale and in shade, so the cluster has depth
+    const back={0:[[20,246,-70,130,30],[50,246,-40,110,26]],1:[[16,246,-74,124,28],[52,246,-44,104,24]],2:[[14,246,-66,150,34],[60,246,-34,120,28],[-8,240,-104,100,26]],3:[[10,246,-72,140,32],[64,246,-30,116,26],[-6,240,-100,96,24]]}[k]||[];
+    back.forEach(L=>{ const [shape]=leaf(L[0],L[1],L[2],L[3],L[4]); K.appendChild(el('path',{d:shape,fill:'#EEF8F5','stroke-opacity':'.45'})); Wg.appendChild(el('path',{d:shape,fill:'#3FAF95',opacity:'.32',transform:'translate(3 3)'})); });
+    if(k>1) seed=sv; const sv2=seed;
+    const front={0:[[8,244,-80,158,38],[30,246,-57,168,36],[64,246,-24,128,30],[-4,236,-98,96,26]],1:[[4,244,-84,150,36],[26,246,-60,150,34],[70,246,-28,120,28]],
+      2:[[0,244,-74,196,46],[28,246,-50,178,40],[-6,240,-94,136,34],[80,246,-20,120,28]],3:[[6,244,-78,186,44],[40,246,-42,156,36],[-2,238,-100,126,30]]}[k];
+    front.forEach(L=>{
+      const [shape,veins]=leaf(L[0],L[1],L[2],L[3],L[4]), a=L[2]*Math.PI/180, ux=Math.cos(a), uy=Math.sin(a), px=-uy, py=ux, x=L[0], y=L[1], tip=[x+ux*L[3],y+uy*L[3]], c1=[x+ux*L[3]*.45+px*L[4],y+uy*L[3]*.45+py*L[4]];
       K.appendChild(el('path',{d:shape}));
+      // shade on one half of the leaf, from the midrib out, and a warm glint along the other edge
+      Wg.appendChild(el('path',{d:'M'+f1(x)+' '+f1(y)+'Q'+f1(c1[0])+' '+f1(c1[1])+' '+f1(tip[0])+' '+f1(tip[1])+'L'+f1(x)+' '+f1(y)+'Z',fill:'#2E9C86',opacity:'.3'}));
       K.appendChild(el('path',{d:veins,fill:'none','stroke-width':'1','stroke-opacity':'.7'}));
       Wg.appendChild(el('path',{d:shape,fill:'#63CBB2',opacity:'.5',transform:'translate(5 4)'}));
     });
-    if(k){ hibiscus(K,Wg,150,208,23,2.1); plumeria(K,Wg,90,168,27,.4,1); plumeria(K,Wg,46,116,19,1.2,0); plumeria(K,Wg,120,128,15,2.6,1); bud(K,Wg,176,170,5); bud(K,Wg,74,84,4); }
-    else { hibiscus(K,Wg,44,104,21,2.4); plumeria(K,Wg,96,160,29,.2,1); plumeria(K,Wg,152,204,22,1.5,0); plumeria(K,Wg,132,132,15,.9,1); plumeria(K,Wg,60,190,16,3,0); bud(K,Wg,176,168,5); bud(K,Wg,92,90,4); }
+    if(k===1){ hibiscus(K,Wg,150,208,23,2.1); plumeria(K,Wg,90,168,27,.4,1); plumeria(K,Wg,46,116,19,1.2,0); plumeria(K,Wg,120,128,15,2.6,1); bud(K,Wg,176,170,5); bud(K,Wg,74,84,4); }
+    else if(k===0){ hibiscus(K,Wg,44,104,21,2.4); plumeria(K,Wg,96,160,29,.2,1); plumeria(K,Wg,152,204,22,1.5,0); plumeria(K,Wg,132,132,15,.9,1); plumeria(K,Wg,60,190,16,3,0); bud(K,Wg,176,168,5); bud(K,Wg,92,90,4); }
+    else if(k===2){ hibiscus(K,Wg,74,150,26,1.1); plumeria(K,Wg,130,200,28,.7,1); plumeria(K,Wg,40,190,20,2.2,0); plumeria(K,Wg,108,120,17,.2,1); bud(K,Wg,170,196,6); bud(K,Wg,56,96,4); }
+    else { hibiscus(K,Wg,112,182,24,2.8); plumeria(K,Wg,62,148,25,2,0); plumeria(K,Wg,150,212,20,.3,1); plumeria(K,Wg,30,104,16,1.4,1); bud(K,Wg,94,98,5); }
+    if(k>1) seed=sv;
   });
 
   /* ---- White plumeria: petals stay paper white; each gets a thin shadow stroke and a warm dab at the throat ---- */
@@ -2159,18 +2181,19 @@ const SITE = {
       if(mid) mid.setAttribute('transform',T(sm,800,300)); if(trees) trees.setAttribute('transform',T(sm,800,300));
       if(front) front.setAttribute('transform',T(sb,800,420));
       // the plants nearest us grow as we step back, and more fronds and blooms come into the edges of the frame
-      const fg=1+.32*e;
+      const fg=1+.12*e;
       [...flora,...palms].forEach(f=>{ if(f.x) f.el.style.visibility=e>.01?'visible':'hidden'; });
-      flora.forEach(f=>{ f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); });
-      palms.forEach(f=>{ f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
+      flora.forEach(f=>{ if(f.side){ f.el.style.visibility=e>.02?'visible':'hidden'; const dx=((1-e)*105+12*e)*(f.r?1:-1); f.el.style.transform='translateX('+dx.toFixed(1)+'%) scale('+(1+.08*e).toFixed(3)+')'+(f.r?' scaleX(-1)':''); return; }
+        f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); });
+      palms.forEach(f=>{ if(!f.x) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
     const flora=[], palms=[];
-    document.querySelectorAll('#top .flora').forEach(el=>flora.push({el,r:el.classList.contains('r'),x:0}));
+    document.querySelectorAll('#top .flora').forEach(el=>flora.push({el,r:el.classList.contains('r'),x:0,side:el.classList.contains("flankfl")}));
     document.querySelectorAll('#top .palms').forEach(el=>palms.push({el,r:el.classList.contains('r'),x:0}));
     // the extra greenery is copied from the corner plants once their watercolor has been baked, and waits just out of frame
     const extras=()=>{ if(reduce) return; [...flora,...palms].filter(o=>!o.x).forEach(o=>{ const c=o.el.cloneNode(true); c.classList.add('x'); c.setAttribute('aria-hidden','true');
         const sv=c.querySelector('svg'); if(sv) sv.style.animationDelay=(-3-Math.random()*6).toFixed(1)+'s';
         o.el.parentNode.insertBefore(c,o.el); (o.el.classList.contains('flora')?flora:palms).push({el:c,r:o.r,x:1}); }); set(); };
-    if(document.readyState==='complete') setTimeout(extras,2600); else window.addEventListener('load',()=>setTimeout(extras,2600));
+
     set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
   })();
 
