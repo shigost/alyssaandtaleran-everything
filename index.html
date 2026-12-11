@@ -449,11 +449,16 @@ main{position:relative;background:var(--paper)}
 .room .waiter .wbob{animation:wBob .55s ease-in-out infinite alternate}
 @keyframes wBob{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
 .waiter .wl1,.waiter .wl2,.waiter .warm{transform-box:view-box}
-.waiter .wl1{transform-origin:-4px -62px}.waiter .wl2{transform-origin:4px -62px}.waiter .warm{transform-origin:-12px -102px}
-.room .waiter .wl1{animation:wLeg .55s ease-in-out infinite alternate}
-.room .waiter .wl2{animation:wLeg .55s ease-in-out infinite alternate-reverse}
-.room .waiter .warm{animation:wLeg .55s ease-in-out infinite alternate-reverse}
-@keyframes wLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.waiter .warm{transform-origin:-12px -102px}
+/* walk cycle, 1.1s a stride: the thigh swings from the hip, the knee straightens for the heel strike and folds as the leg swings through */
+.waiter .wth,.waiter .wsh{transform-box:view-box}
+.room .waiter .wth{animation:wThigh 1.1s linear infinite}
+.room .waiter .wth .wsh{animation:wKnee 1.1s linear infinite}
+.room .waiter .wl2,.room .waiter .wl2 .wsh{animation-delay:-.55s}
+.room .waiter .warm{animation:wArm 1.1s ease-in-out infinite}
+@keyframes wThigh{0%{transform:rotate(-20deg)}50%{transform:rotate(16deg)}100%{transform:rotate(-20deg)}}
+@keyframes wKnee{0%{transform:rotate(2deg)}20%{transform:rotate(6deg)}45%{transform:rotate(12deg)}65%{transform:rotate(48deg)}85%{transform:rotate(18deg)}100%{transform:rotate(2deg)}}
+@keyframes wArm{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes drive{from{transform:translateX(-340px)}to{transform:translateX(330px)}}
 .portrait .wag{transform-box:view-box;transform-origin:189px 303px;animation:wag .45s ease-in-out infinite alternate}
 .kitty .kj{transform:translate(-64px,150px)}
@@ -2300,11 +2305,18 @@ const SITE = {
       (function(){ const W=el('g',{class:'waiter nobake',transform:'translate(0 634) scale(2.2)'}), M=el('g',{class:'wmove'}), B=el('g',{class:'wbob'}); W.appendChild(M); M.appendChild(B);
         const ink={fill:'none',stroke:'#1F4347','stroke-width':.9,'stroke-opacity':.8,'stroke-linecap':'round','stroke-linejoin':'round'}, P=(d,a)=>{ const n=el('path',Object.assign({d},a)); B.appendChild(n); return n; };
         B.appendChild(el('ellipse',{cx:0,cy:0,rx:16,ry:3,fill:'#E9C1A6',opacity:.45}));
-        const leg=(x,cls)=>{ const g=el('g',{class:cls}); g.appendChild(el('path',{d:'M'+x+' -62 L'+(x-1)+' -3',stroke:'#23272D','stroke-width':8.5,'stroke-linecap':'round',fill:'none'})); g.appendChild(el('path',{d:'M'+(x-5)+' -1 h11 q1 -4 -3 -5 h-6 z',fill:'#15171B'})); B.appendChild(g); };
-        leg(-4,'wl1'); leg(4,'wl2');
+        // legs with knees: a tapered thigh that swings at the hip, a shin that bends at the knee, and a polished shoe
+        const leg=(x,cls,tone)=>{ const T=el('g',{class:'wth '+cls}), K=el('g',{class:'wsh'}); T.style.transformOrigin=x+'px -62px'; K.style.transformOrigin=x+'px -33px';
+          const tr={fill:tone,stroke:'#1F4347','stroke-width':.6,'stroke-opacity':.55,'stroke-linejoin':'round'};
+          T.appendChild(el('path',Object.assign({d:'M'+(x-5)+' -64 C'+(x-5.4)+' -52 '+(x-4.6)+' -42 '+(x-3.8)+' -32 L'+(x+4)+' -32 C'+(x+4.8)+' -42 '+(x+5.4)+' -54 '+(x+5)+' -64 Z'},tr)));
+          K.appendChild(el('path',Object.assign({d:'M'+(x-3.9)+' -34 C'+(x-3.6)+' -22 '+(x-3.2)+' -12 '+(x-3)+' -4.6 L'+(x+3.2)+' -4.6 C'+(x+3.4)+' -12 '+(x+3.8)+' -22 '+(x+4.1)+' -34 Z'},tr)));
+          K.appendChild(el('path',{d:'M'+(x-3.6)+' -5.2 C'+(x-4)+' -2.6 '+(x-3.6)+' -.2 '+(x-1.6)+' 0 L'+(x+8.6)+' 0 C'+(x+10)+' -.2 '+(x+10)+' -1.8 '+(x+8.4)+' -2.8 C'+(x+6)+' -4 '+(x+4.4)+' -4.6 '+(x+3.4)+' -5.6 Z',fill:'#121417',stroke:'#1F4347','stroke-width':.5,'stroke-opacity':.5}));
+          K.appendChild(el('path',{d:'M'+(x+2)+' -3.6 q3 .2 5.6 1.2',fill:'none',stroke:'#fff','stroke-width':.6,'stroke-opacity':.5}));
+          T.appendChild(K); B.appendChild(T); };
+        leg(-3,'wl2','#1A1D22'); leg(3,'wl1','#262A31');
         // the far arm swings at his side
         const back=el('g',{class:'warm'}); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#FFFFFF','stroke-width':7,'stroke-linecap':'round',fill:'none'})); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#1F4347','stroke-width':.8,'stroke-opacity':.5,fill:'none'})); back.appendChild(el('circle',{cx:-15.4,cy:-69,r:3.2,fill:'#E2AE8A'})); B.appendChild(back);
-        const jk='M-15 -62 C-17 -80 -16 -98 -11 -106 L11 -106 C16 -98 17 -80 15 -62 Z'; P(jk,{fill:'#FFFFFF'}); P('M-15 -62 C-17 -80 -16 -98 -11 -106 L11 -106 C16 -98 17 -80 15 -62 Z M0 -106 L3 -62 M-4 -100 l4 6 l4 -6',ink);
+        const jk='M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 C-8 -106.8 8 -106.8 12.4 -104.4 C15.6 -100 14.4 -92 12.4 -84 C13.6 -78 14.2 -70 13.4 -62 C5 -60.6 -5 -60.6 -13.4 -62 Z'; P(jk,{fill:'#FFFFFF'}); P('M-12.4 -84 C-7 -82.6 7 -82.6 12.4 -84',{fill:'none',stroke:'#1F4347','stroke-width':.6,'stroke-opacity':.3}); P('M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 C-8 -106.8 8 -106.8 12.4 -104.4 C15.6 -100 14.4 -92 12.4 -84 C13.6 -78 14.2 -70 13.4 -62 C5 -60.6 -5 -60.6 -13.4 -62 Z M0 -106 L3 -62 M-4 -100 l4 6 l4 -6',ink);
         [[-4,-92],[-4,-82],[-4,-72],[6,-92],[6,-82],[6,-72]].forEach(q=>B.appendChild(el('circle',{cx:q[0],cy:q[1],r:.9,fill:'#1F4347',opacity:.7})));
         P('M-4 -106 C-3 -110 3 -110 4 -106 L3 -102 L-3 -102 Z',{fill:'#E2AE8A'});
         B.appendChild(el('ellipse',{cx:0,cy:-116,rx:8.4,ry:9.6,fill:'#E9B48F'})); P('M-8 -116 C-9 -124 -3 -127 3 -125 C1 -122 -3 -121 -5 -117 Z',{fill:'#3A2A22'});
