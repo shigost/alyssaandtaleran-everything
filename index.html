@@ -162,9 +162,10 @@ html.drawn #top .scene,html.drawn #top .flora,html.drawn #top .palms,html.drawn 
 .palms{transform-origin:0 0}
 .palms.r{transform-origin:50% 0}
 .flora .pot{position:absolute;left:-7%;bottom:0;width:60%;aspect-ratio:160/92;pointer-events:none}
-.flora .pot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:none}
-/* a calm patch of bare paper behind each planter, so nothing busy shows around or through it */
-.flora::before{content:'';position:absolute;left:-26%;right:-8%;bottom:-6%;height:66%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 56% 60% at 38% 74%,#fff 0,#fff 50%,rgba(255,255,255,.85) 64%,rgba(255,255,255,0) 96%)}
+.flora .pot{display:none}
+/* the greenery grows up from below the frame; on phones only a little of it peeks in at the corners */
+.flora{padding-bottom:0!important;bottom:-2%}
+@media (max-width:759px){ .flora{--fw:min(32vw,140px);bottom:-3%} .flora.l{left:-5%} .flora.r{right:-5%} }
 .flora svg{opacity:.93}
 .flora .pot::after{content:'';position:absolute;left:4%;right:2%;bottom:-6%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,90,60,.22),transparent);z-index:-1}
 .flora.x,.palms.x{opacity:.98}
@@ -274,9 +275,10 @@ html.drawn #top .scene,html.drawn #top .flora,html.drawn #top .palms,html.drawn 
 @supports (width:calc(tan(1deg) * 1px)){
   .stage:not(.open){--tn:clamp(-5,tan(calc(var(--espin,0) * 1deg)),5)}
   .stage:not(.open) .sealw{--sh:calc(var(--cw) * -.016 * var(--tn))}
-  .stage:not(.open) .sealw::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;
-    background:#8E9A9E;transform:translateX(var(--sh,0px));
-    box-shadow:calc(var(--sh,0px) * -.33) 0 0 #A9B4B7,calc(var(--sh,0px) * -.66) 0 0 #C3CCCE,inset 0 -2px 3px rgba(30,45,50,.35)}
+  /* the wall is the seal's own irregular outline (the same polygon as the wax), stepped back toward the paper */
+  .stage:not(.open) .sealw::before,.stage:not(.open) .sealw::after{content:"";position:absolute;inset:0;z-index:-1;-webkit-clip-path:var(--sclip,circle(50%));clip-path:var(--sclip,circle(50%))}
+  .stage:not(.open) .sealw::before{background:#7F8C91;transform:translateX(var(--sh,0px))}
+  .stage:not(.open) .sealw::after{background:#AEB9BC;transform:translateX(calc(var(--sh,0px) * .5))}
 }
 .hint{position:absolute;left:0;right:0;top:83%;text-align:center;font-family:"La Belle Aurore","Snell Roundhand",cursive;font-size:calc(var(--cw) * .068);line-height:1.1;color:#0C3338;pointer-events:none;opacity:0;transition:opacity .5s ease}
 .hint span{display:inline-block;padding:0 .3em;clip-path:inset(-25% 100% -25% 0)}
@@ -1417,18 +1419,25 @@ const SITE = {
     const sv=seed;
     // a deeper layer of leaves behind, pale and in shade, so the cluster has depth
     const back={0:[[20,246,-70,130,30],[50,246,-40,110,26]],1:[[16,246,-74,124,28],[52,246,-44,104,24]],2:[[14,246,-66,150,34],[60,246,-34,120,28],[-8,240,-104,100,26]],3:[[10,246,-72,140,32],[64,246,-30,116,26],[-6,240,-100,96,24]]}[k]||[];
-    back.forEach(L=>{ const [shape]=leaf(L[0],L[1],L[2],L[3],L[4]); K.appendChild(el('path',{d:shape,fill:'#E3F2EC',stroke:'none'})); Wg.appendChild(el('path',{d:shape,fill:'#3FAF95',opacity:'.5'})); K.appendChild(el('path',{d:shape,fill:'none','stroke-opacity':'.5'})); });
+    back.forEach(L=>{ const [shape]=leaf(L[0],L[1],L[2],L[3],L[4]); K.appendChild(el('path',{d:shape,fill:'#E3F2EC',stroke:'none'})); Wg.appendChild(el('path',{d:shape,fill:['#3FAF95','#2F9A80','#58B49B'][Math.floor(rnd()*3)],opacity:'.5'})); Wg.appendChild(el('path',{d:shape,fill:'#1F6E5E',opacity:'.16',transform:'translate('+f1(jit(2))+' '+f1(jit(2))+')'})); K.appendChild(el('path',{d:shape,fill:'none','stroke-opacity':'.5'})); });
     if(k>1) seed=sv; const sv2=seed;
     const front={0:[[8,244,-80,158,38],[30,246,-57,168,36],[64,246,-24,128,30],[-4,236,-98,96,26]],1:[[4,244,-84,150,36],[26,246,-60,150,34],[70,246,-28,120,28]],
       2:[[0,244,-74,196,46],[28,246,-50,178,40],[-6,240,-94,136,34],[80,246,-20,120,28]],3:[[6,244,-78,186,44],[40,246,-42,156,36],[-2,238,-100,126,30]]}[k];
     front.forEach(L=>{
       const [shape,veins]=leaf(L[0],L[1],L[2],L[3],L[4]), a=L[2]*Math.PI/180, ux=Math.cos(a), uy=Math.sin(a), px=-uy, py=ux, x=L[0], y=L[1], tip=[x+ux*L[3],y+uy*L[3]], c1=[x+ux*L[3]*.45+px*L[4],y+uy*L[3]*.45+py*L[4]];
-      K.appendChild(el('path',{d:shape,fill:'#F1F9F6',stroke:'none'}));
-      Wg.appendChild(el('path',{d:shape,fill:'#63CBB2',opacity:'.62'}));
-      // shade on one half of the leaf, from the midrib out
-      Wg.appendChild(el('path',{d:'M'+f1(x)+' '+f1(y)+'Q'+f1(c1[0])+' '+f1(c1[1])+' '+f1(tip[0])+' '+f1(tip[1])+'L'+f1(x)+' '+f1(y)+'Z',fill:'#2E9C86',opacity:'.32'}));
+      // painted in layers: a pale base, a first wash in one of several greens, a second deeper glaze that doesn't quite line up,
+      // shade down one half, pigment pooled along the edge, a lifted-out light streak by the midrib, and fine side veins
+      const G=['#63CBB2','#4FB89A','#7FC7A2','#5AAFA0','#8CCFB2','#3FA58C'][Math.floor(rnd()*6)], half='M'+f1(x)+' '+f1(y)+'Q'+f1(c1[0])+' '+f1(c1[1])+' '+f1(tip[0])+' '+f1(tip[1])+'L'+f1(x)+' '+f1(y)+'Z';
+      K.appendChild(el('path',{d:shape,fill:'#EEF7F2',stroke:'none'}));
+      Wg.appendChild(el('path',{d:shape,fill:G,opacity:'.55'}));
+      Wg.appendChild(el('path',{d:shape,fill:'#2F8C74',opacity:(.12+rnd()*.12).toFixed(2),transform:'translate('+f1(jit(2.2))+' '+f1(jit(2.2))+')'}));
+      Wg.appendChild(el('path',{d:half,fill:'#256F62',opacity:'.3'}));
+      K.appendChild(el('path',{d:shape,fill:'none',stroke:'#2A7F6C','stroke-width':'3.2','stroke-opacity':'.22',filter:'url(#wash-xs)'}));
+      K.appendChild(el('path',{d:'M'+f1(x+ux*L[3]*.12-px*3)+' '+f1(y+uy*L[3]*.12-py*3)+'Q'+f1(x+ux*L[3]*.5-px*L[4]*.28)+' '+f1(y+uy*L[3]*.5-py*L[4]*.28)+' '+f1(x+ux*L[3]*.82-px*2)+' '+f1(y+uy*L[3]*.82-py*2),fill:'none',stroke:'#fff','stroke-width':'2.6','stroke-opacity':'.38',filter:'url(#wash-xs)'}));
       K.appendChild(el('path',{d:shape,fill:'none'}));
       K.appendChild(el('path',{d:veins,fill:'none','stroke-width':'1','stroke-opacity':'.7'}));
+      let fv=''; for(let i=0;i<9;i++){ const t=.1+i*.09, bx=x+ux*L[3]*t, by=y+uy*L[3]*t, vl=L[4]*.5*Math.sin(Math.PI*Math.min(1,t+.1)), sd=i%2?1:-1; fv+='M'+f1(bx)+' '+f1(by)+'q'+f1(ux*vl*.3+sd*px*vl*.5)+' '+f1(uy*vl*.3+sd*py*vl*.5)+' '+f1(ux*vl*.6+sd*px*vl*.9)+' '+f1(uy*vl*.6+sd*py*vl*.9); }
+      K.appendChild(el('path',{d:fv,fill:'none','stroke-width':'.6','stroke-opacity':'.3'}));
     });
     if(k===1){ hibiscus(K,Wg,150,208,23,2.1); plumeria(K,Wg,90,168,27,.4,1); plumeria(K,Wg,46,116,19,1.2,0); plumeria(K,Wg,120,128,15,2.6,1); bud(K,Wg,176,170,5); bud(K,Wg,74,84,4); }
     else if(k===0){ hibiscus(K,Wg,44,104,21,2.4); plumeria(K,Wg,96,160,29,.2,1); plumeria(K,Wg,152,204,22,1.5,0); plumeria(K,Wg,132,132,15,.9,1); plumeria(K,Wg,60,190,16,3,0); bud(K,Wg,176,168,5); bud(K,Wg,92,90,4); }
@@ -1576,28 +1585,6 @@ const SITE = {
   scene.querySelectorAll(':scope > g > path').forEach(pp=>{ if(pp.getAttribute('fill')===null && pp.parentNode.getAttribute('fill')==='none' && !done.has(pp.parentNode.id)) groups.add(pp.parentNode); });
   groups.forEach(g=>roughen(g,1.5,.035));
   document.querySelectorAll('.palms svg .k').forEach(k=>roughen(k,2.6,.022,4));
-  /* ---- the stone planters, painted like the rest: paper white with a cool shadow wash down the turned side, warm pigment pooling low, wobbly ink ---- */
-  document.querySelectorAll('.flora .pot').forEach(box=>{
-    const NS='http://www.w3.org/2000/svg', sv=document.createElementNS(NS,'svg'); sv.setAttribute('viewBox','0 0 160 92'); box.appendChild(sv);
-    const g=a=>{ const n=document.createElementNS(NS,'g'); for(const k in a) n.setAttribute(k,a[k]); sv.appendChild(n); return n; };
-    const B=g({fill:'#FFFDF9'}), W=g({filter:'url(#wash-s)'}), X=g({filter:'url(#wash-xs)'}), K=g({class:'k',fill:'none',stroke:'#1F4347','stroke-opacity':'.78','stroke-width':'1.25','stroke-linecap':'round','stroke-linejoin':'round'});
-    const body='M16 21.5 L145 20.5 L133.5 79.5 L27 80.2Z', rim='M3.5 9.6 Q80 7.4 157 8.8 L156.4 21.2 Q80 19.6 4.2 22Z', foot='M22 80 Q80 78.6 139 79.6 L138 90 Q80 89 22.6 90.6Z';
-    [body,rim,foot].forEach(d=>B.appendChild(el('path',{d})));
-    // shadow down the right, softer toward the middle; the underside of the rim; a cool tint across the body
-    W.appendChild(el('path',{d:body,fill:'#D9E6E6',opacity:'.55'}));
-    W.appendChild(el('path',{d:'M96 21 L145 20.5 L133.5 79.5 L90 80Z',fill:'#AFC3C6',opacity:'.55'}));
-    W.appendChild(el('path',{d:'M120 22 L144 21 L133 79 L114 79.6Z',fill:'#8FA8AD',opacity:'.4'}));
-    W.appendChild(el('path',{d:'M17 22 L145 21 L144 27 Q80 25 18 28Z',fill:'#9FB5B9',opacity:'.45'}));
-    W.appendChild(el('path',{d:'M108 8.4 L157 8.8 L156.4 21.2 L106 20.4Z',fill:'#B9CBCD',opacity:'.5'}));
-    W.appendChild(el('path',{d:'M26 66 Q80 62 134 66 L133.5 79.5 L27 80.2Z',fill:'#E8D9C6',opacity:'.55'}));
-    W.appendChild(el('path',{d:foot,fill:'#C9D6D6',opacity:'.5'}));
-    W.appendChild(el('path',{d:'M100 79.4 L139 79.6 L138 90 L98 89.6Z',fill:'#93AAAF',opacity:'.45'}));
-    // pigment pooled at the edges of each wash
-    X.appendChild(el('path',{d:'M145 20.5 L133.5 79.5 M157 8.8 L156.4 21.2 M139 79.6 L138 90',fill:'none',stroke:'#7E979C','stroke-width':'3',opacity:'.35'}));
-    X.appendChild(el('path',{d:'M66 49.5 q7 -7 14 0 q7 7 14 0',fill:'none',stroke:'#81D8D0','stroke-width':'2.2',opacity:'.9'}));
-    K.appendChild(el('path',{d:body})); K.appendChild(el('path',{d:rim+' M5 14.8 Q80 13 155.6 14.2'})); K.appendChild(el('path',{d:foot}));
-    K.appendChild(el('path',{d:'M38 33 Q80 32 122 32.6 L116 66.4 Q80 67.2 44 66.8Z','stroke-opacity':'.4','stroke-width':'1'}));
-  });
   document.querySelectorAll('.flora svg .k').forEach(k=>roughen(k,1.3,.05,2.6));
   roughenLater.forEach(a=>roughen(a[0],a[1],a[2],a[3]));
   // ink always sits on top of the watercolor: in the corner garden each wash was dropped in beside its ink, so lift a copy of the
@@ -1835,7 +1822,7 @@ const SITE = {
   (function(){ // an irregular outline, the way wax spreads: no two sides the same
     const pts=[]; for(let i=0;i<64;i++){ const th=i/64*Math.PI*2, rr=50*(.895+.055*Math.sin(2*th+1.3)+.042*Math.sin(3*th+.4)+.03*Math.sin(5*th+2.1)+.016*Math.sin(8*th+.9));
       pts.push((50+rr*Math.cos(th)).toFixed(1)+'% '+(50+rr*Math.sin(th)).toFixed(1)+'%'); }
-    const poly='polygon('+pts.join(',')+')'; seal.style.webkitClipPath=poly; seal.style.clipPath=poly; })();
+    const poly='polygon('+pts.join(',')+')'; seal.style.webkitClipPath=poly; seal.style.clipPath=poly; seal.parentNode.style.setProperty('--sclip',poly); })();
   let espin=0, lastDrag=0, hintT=0;
   const setEspin=v=>{ espin=v; stage.style.setProperty('--espin',v.toFixed(1)); stage.style.setProperty('--glc',(.5+.5*Math.sin(v*Math.PI/180)).toFixed(3)); const a=((v%360)+360)%360; stage.classList.toggle('addr',a>90&&a<270);
     stage.style.setProperty('--gl',(((v/70)%1.6+1.6)%1.6-.3).toFixed(3)); };
