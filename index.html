@@ -152,6 +152,8 @@ ol,ul{padding:0;list-style:none}
 @keyframes fly{0%{transform:translate(0,0) scale(1.2);opacity:0}6%{opacity:.85}70%{opacity:.7}100%{transform:translate(var(--dx),var(--dy)) scale(.14);opacity:0}}
 .flora{--fw:min(40vw,310px,52vh);position:absolute;bottom:0;width:var(--fw);z-index:-1;pointer-events:none}
 .flora.l{left:0}
+#top .scene,#top .flora,#top .palms,#top .cloud{opacity:0;transition:opacity 1s ease}
+html.drawn #top .scene,html.drawn #top .flora,html.drawn #top .palms,html.drawn #top .cloud{opacity:1}
 .flora.r{right:0;transform:scaleX(-1)}
 .flora svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 100%;animation:sway 12s ease-in-out infinite alternate}
 .flora.r svg{animation-duration:14s;animation-delay:-5s}
@@ -162,28 +164,15 @@ ol,ul{padding:0;list-style:none}
 .flora .pot{position:absolute;left:-7%;bottom:0;width:60%;aspect-ratio:160/92;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 92"><g stroke="%231F4347" stroke-opacity=".8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"> <path d="M16 21.5 L145 20.5 L133.5 79.5 L27 80.2Z" fill="%23FDFBF7"/> <path d="M98 21 L145 20.5 L133.5 79.5 L92 80Z" fill="%23E9E3D9" stroke="none" opacity=".8"/> <path d="M118 22 L144 21 L133 79 L112 79.6Z" fill="%23DCD4C7" stroke="none" opacity=".6"/> <path d="M16 21.5 L145 20.5 L133.5 79.5 L27 80.2Z" fill="none"/> <path d="M3.5 9.6 Q80 7.4 157 8.8 L156.4 21.2 Q80 19.6 4.2 22Z" fill="%23FDFBF7"/> <path d="M110 8.4 L157 8.8 L156.4 21.2 L108 20.4Z" fill="%23E9E3D9" stroke="none" opacity=".8"/> <path d="M3.5 9.6 Q80 7.4 157 8.8 L156.4 21.2 Q80 19.6 4.2 22Z M5 14.8 Q80 13 155.6 14.2" fill="none"/> <path d="M38 33 Q80 32 122 32.6 L116 66.4 Q80 67.2 44 66.8Z" fill="none" stroke-opacity=".45" stroke-width="1"/> <path d="M66 49.5 q7 -7 14 0 q7 7 14 0" fill="none" stroke="%2381D8D0" stroke-opacity="1" stroke-width="1.6"/> <path d="M22 80 Q80 78.6 139 79.6 L138 90 Q80 89 22.6 90.6Z" fill="%23FDFBF7"/> <path d="M104 79.4 L139 79.6 L138 90 L102 89.6Z" fill="%23E9E3D9" stroke="none" opacity=".8"/> <path d="M22 80 Q80 78.6 139 79.6 L138 90 Q80 89 22.6 90.6Z" fill="none"/> </g></svg>') no-repeat center/100% 100%;pointer-events:none}
 .flora .pot::after{content:'';position:absolute;left:4%;right:2%;bottom:-6%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,90,60,.22),transparent);z-index:-1}
 .flora.x,.palms.x{opacity:.98}
-.flora.flankfl{--fw:min(44vw,420px,60vh);visibility:hidden;transform-origin:50% 100%}
-.flora.flankfl.r{right:0}
 /* where the browser can tie an animation straight to scrolling, the big planters glide in without any script (smooth on phones) */
-.sdt .flora.flankfl{visibility:visible;animation:flankL ease-out both;animation-timeline:scroll(root);animation-range:0px 40svh}
-.sdt .flora.flankfl.r{animation-name:flankR}
-.flora.flankfl{padding-bottom:0;bottom:-5%}.flora.flankfl .pot{display:none}
 /* the first planters only ease forward a little; the big plants coming in from the sides do most of the moving */
-.sdt .flora.l:not(.flankfl){animation:cornerL linear both;animation-timeline:scroll(root);animation-range:0px 70svh}
-.sdt .flora.r:not(.flankfl){animation:cornerR linear both;animation-timeline:scroll(root);animation-range:0px 70svh}
-@keyframes cornerL{from{transform:scale(1)}to{transform:scale(1.12)}}
-@keyframes cornerR{from{transform:scaleX(-1) scale(1)}to{transform:scaleX(-1) scale(1.12)}}
 /* phones: the hero holds completely still while you scroll. No scroll-linked motion, the card never switches render mode,
    and the little scene animations pause for the moment a finger is moving the page, so the browser only has to slide one picture */
 @media (max-width:759px){
-  .flora.flankfl{display:none!important}
-  .sdt .flora.l:not(.flankfl),.sdt .flora.r:not(.flankfl){animation:none}
   .flora.l{transform:none!important}.flora.r{transform:scaleX(-1)!important}
   .stage:not(.spinning):not(.flipside) .card{transform-style:flat}
   html.scrolling #top *{animation-play-state:paused!important}
 }
-@keyframes flankL{from{transform:translateX(-100%) scale(2.2)}to{transform:translateX(-22%) scale(1.3)}}
-@keyframes flankR{from{transform:translateX(100%) scale(2.2) scaleX(-1)}to{transform:translateX(22%) scale(1.3) scaleX(-1)}}
 .flora.x.l{left:15vw;--fw:min(30vw,240px,40vh)}
 .flora.x.r{right:15vw;--fw:min(30vw,240px,40vh)}
 .palms.x{--pw:min(24vw,260px,36vh)}
@@ -637,8 +626,6 @@ footer .sig .hand svg{position:absolute;left:8%;right:0;bottom:-.05em;width:96%;
 
   <div class="flora l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
   <div class="flora r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
-  <div class="flora flankfl l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
-  <div class="flora flankfl r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
 
   <div class="stage" id="stage">
     <div class="env-part env-back" aria-hidden="true"></div>
@@ -2350,45 +2337,14 @@ const SITE = {
     if(top&&'IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>top.classList.toggle('rest',!e.isIntersecting))).observe(top);
   })();
 
-  /* ---- Dolly zoom: scrolling down, you step back off the balcony toward the restaurant while the view zooms in,
-          so the balcony holds still, the lawn and wings press in a little, and the sea and Catalina loom large. Scroll up to walk back out. ---- */
+  /* ---- The hero holds still while you scroll: the card flattens once you leave the top (Chrome could blank half of a 3D card mid-scroll),
+          and on phones the little scene animations pause while a finger is moving the page. The art fades in all at once when it is drawn. ---- */
   (function(){
-    const sc=document.getElementById('scene'), lv=document.getElementById('sceneLive'), hero=document.getElementById('top'), stage=document.getElementById('stage');
-    if(!sc||!hero) return; const NS='http://www.w3.org/2000/svg';
-    const wrap=(ids)=>{ const g=document.createElementNS(NS,'g'), first=document.getElementById(ids[0]); if(!first) return null; sc.insertBefore(g,first);
-      let n=first; const stop=ids[1]?document.getElementById(ids[1]):null; while(n&&n!==stop){ const nx=n.nextSibling; g.appendChild(n); n=nx; } return g; };
-    const far=wrap(['farWash','hillFill']), mid=wrap(['hillFill','frontFill']), front=wrap(['frontFill',null]);
-    const trees=document.getElementById('trees'), birds=document.getElementById('birds');
-    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let tk=false, stillDone=false;
-    const set=()=>{ tk=false; const k=Math.min(1,Math.max(0,window.scrollY/(hero.offsetHeight*.8))), e=k*k*(3-2*k);
-      if(stage) stage.classList.toggle('scrolled',window.scrollY>8);
-      if(reduce) return;
-      const sf=1+.16*e, sm=1+.04*e, sb=1;
-      const T=(s,x,y)=>'translate('+x+' '+y+') scale('+s.toFixed(4)+') translate('+(-x)+' '+(-y)+')';
-      // phones scroll the hero as one still picture: redrawing the background on every scroll step made it judder on mobile browsers
-      const still=window.innerWidth<760;
-      if(!still||!stillDone){ const F=still?1:sf, M=still?1:sm;
-        if(far) far.setAttribute('transform',T(F,1060,150)); if(birds) birds.setAttribute('transform',T(F,1060,150));
-        if(mid) mid.setAttribute('transform',T(M,800,300)); if(trees) trees.setAttribute('transform',T(M,800,300));
-        if(front) front.setAttribute('transform',T(sb,800,420)); stillDone=still; }
-      // the plants nearest us grow as we step back, and more fronds and blooms come into the edges of the frame
-      const fg=1+.22*e;
-      [...flora,...palms].forEach(f=>{ if(f.x) f.el.style.visibility=e>.01?'visible':'hidden'; });
-      flora.forEach(f=>{ if(f.side){ if(sdt) return; f.el.style.visibility=e>.02?'visible':'hidden'; const ee=Math.min(1,e*2), dx=((1-ee)*100+22*ee)*(f.r?1:-1); f.el.style.transform='translateX('+dx.toFixed(1)+'%) scale('+(2.2-.9*ee).toFixed(3)+')'+(f.r?' scaleX(-1)':''); return; }
-        if(!f.x){ if(sdt) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+'scale('+(1+.1*e).toFixed(3)+')'; return; } f.el.style.transform=(f.r?'scaleX(-1) ':'')+'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')'; });
-      palms.forEach(f=>{ if(!f.x) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
-    const sdt=!reduce&&window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()'); if(sdt) document.documentElement.classList.add('sdt');
-    const flora=[], palms=[];
-    document.querySelectorAll('#top .flora').forEach(el=>flora.push({el,r:el.classList.contains('r'),x:0,side:el.classList.contains("flankfl")}));
-    document.querySelectorAll('#top .palms').forEach(el=>palms.push({el,r:el.classList.contains('r'),x:0}));
-    // the extra greenery is copied from the corner plants once their watercolor has been baked, and waits just out of frame
-    const extras=()=>{ if(reduce) return; [...flora,...palms].filter(o=>!o.x).forEach(o=>{ const c=o.el.cloneNode(true); c.classList.add('x'); c.setAttribute('aria-hidden','true');
-        const sv=c.querySelector('svg'); if(sv) sv.style.animationDelay=(-3-Math.random()*6).toFixed(1)+'s';
-        o.el.parentNode.insertBefore(c,o.el); (o.el.classList.contains('flora')?flora:palms).push({el:c,r:o.r,x:1}); }); set(); };
-
-    set(); window.addEventListener('scroll',()=>{ if(window.innerWidth<760){ markScroll(); if(!stillDone&&!tk){ tk=true; requestAnimationFrame(set); } return; } if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
-    let sto=0; function markScroll(){ const h=document.documentElement; if(!h.classList.contains('scrolling')) h.classList.add('scrolling'); clearTimeout(sto); sto=setTimeout(()=>h.classList.remove('scrolling'),180); }
+    const stage=document.getElementById('stage'), h=document.documentElement; let tk=false, sto=0;
+    const set=()=>{ tk=false; if(stage) stage.classList.toggle('scrolled',window.scrollY>8); };
+    set(); window.addEventListener('scroll',()=>{ if(window.innerWidth<760){ if(!h.classList.contains('scrolling')) h.classList.add('scrolling'); clearTimeout(sto); sto=setTimeout(()=>h.classList.remove('scrolling'),180); }
+      if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('drawn')));
   })();
 
   /* ---- the footer signature writes itself on when it comes into view ---- */
