@@ -93,6 +93,7 @@ ol,ul{padding:0;list-style:none}
 .palms.r svg{animation-duration:13s;animation-delay:-4s}
 @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
 .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:max(clamp(221px,39vh,390px),min(23.8vw,62vh));z-index:-3;display:block;pointer-events:none}
+.scene.zoomy{left:50%;right:auto;max-width:none;transform-origin:50% 100%;will-change:transform}
 .scene.live{z-index:-2}
 
 .palms svg,.flora svg,.card,.env-part{will-change:transform}
@@ -944,6 +945,14 @@ const SITE = {
       if(rnd()<.5) L.W.appendChild(el('ellipse',{cx:f1(x),cy:f1(y-1),rx:f1(s*1.4),ry:f1(s*.7),fill:rnd()<.5?'#6FD0BC':'#A8D8B0',opacity:.5})); }
     L.K.appendChild(el('path',{d:t,'stroke-width':.6,'stroke-opacity':.45})); }
 
+  // phones: the scene is drawn whole (as on desktop), starts close in, and pulls back to the full view as you scroll
+  (function(){ const sc=$('scene'), hero=$('top'); if(!sc||!hero||window.innerWidth>=760) return;
+    const h=sc.getBoundingClientRect().height; if(!h) return; const W=h*1600/520;
+    sc.classList.add('zoomy'); sc.style.width=W.toFixed(0)+'px';
+    const z0=Math.min(1,Math.max(.62,window.innerWidth/W*1.7)), z1=window.innerWidth/W;
+    let tk=false; const set=()=>{ tk=false; const k=Math.min(1,Math.max(0,window.scrollY/(hero.offsetHeight*.55))), e=k*k*(3-2*k);
+      sc.style.transform='translateX(-50%) scale('+(z0+(z1-z0)*e).toFixed(4)+')'; };
+    set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true}); })();
   // how much of the scene this screen shows, so the wings can step in on a phone and still be seen beside the invitation
   const visL=(()=>{ const r=$('scene').getBoundingClientRect(); if(!r.width) return 0; const k=Math.max(r.width/1600,r.height/520); return Math.max(0,800-r.width/k/2); })();
   const WXN=Math.max(-60,visL-40), WXF=WXN+(800-WXN)*(visL>120?.4:.5);      // near and far ends of the left wing
@@ -998,6 +1007,7 @@ const SITE = {
 
   // the hotel's wings of rooms on either side, running toward the sea: cream stucco catching the low sun, terracotta roofs with
   // rafter tails and a shadow under the eave, balconies spilling bougainvillea, and warm light in some of the rooms
+  const WEV={};
   function wing(side){
     const S=x=>side<0?x:1600-x;
     const XN=WXN, ZF=(XN-VX)/(WXF-VX), YE=34, YB=300, YR=4, FLOORS=4, ROOMS=8;
@@ -1044,7 +1054,7 @@ const SITE = {
     bldgs.appendChild(el('path',{d:d,fill:'none','stroke-opacity':.62,'stroke-width':.8}));
     bldgs.appendChild(el('path',{d:rails,fill:'none','stroke-opacity':.55,'stroke-width':.6}));
     // a string of lights along the eave
-    const ev=[]; for(let i=0;i<=ROOMS;i++){ const z=zs[i]; ev.push([X(z),Y(z,YE)+4/z]); }
+    const ev=[]; for(let i=0;i<=ROOMS;i++){ const z=zs[i]; ev.push([X(z),Y(z,YE)+4/z]); } WEV[side]=ev;
     string(ev,8,0,bldgs,glow,bulbs,3);
   }
   wing(-1); wing(1);
@@ -1070,8 +1080,14 @@ const SITE = {
     let g=''; for(let x=-40;x<1640;x+=12){ const y=rail-1+jit(1.5); glow.appendChild(el('ellipse',{cx:f1(x),cy:f1(y),rx:'4',ry:'1.8',fill:'#6FD0C8',opacity:'.8',transform:'rotate('+f1(jit(60))+' '+f1(x)+' '+f1(y)+')'}));
       if(rnd()<.18) fBulbs.appendChild(el('circle',{cx:f1(x+jit(4)),cy:f1(y-1),r:'1.8',fill:rnd()<.5?'#F6B6CF':'#fff',stroke:'#1F4347','stroke-width':.25,'stroke-opacity':.4})); }
     // lights strung across the sky from the near corners of the two wings
-    string([[-20,-30],[300,20],[560,48],[800,56],[1040,48],[1300,20],[1620,-30]],9,0,fInk,fGlow,fBulbs,10);
-    string([[-20,8],[260,58],[520,84],[800,92],[1080,84],[1340,58],[1620,8]],9,0,fInk,fGlow,fBulbs,10);
+    // (the old free-floating strings are still run into a scratch group so the random draw for everything after stays the same)
+    const s0=seed, scratch=el('g'); string([[-20,-30],[300,20],[560,48],[800,56],[1040,48],[1300,20],[1620,-30]],9,0,scratch,scratch,scratch,10);
+    string([[-20,8],[260,58],[520,84],[800,92],[1080,84],[1340,58],[1620,8]],9,0,scratch,scratch,scratch,10); const s1=seed; seed=s0;
+    // each string is tied to the eaves of the two wings, at the same room on each side, and sags across the courtyard
+    const hang=(i,mid)=>{ const a=WEV[-1][i], b=WEV[1][i], sag=mid-(a[1]+b[1])/2, pts=[];
+      for(let k=0;k<=8;k++){ const t=k/8; pts.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t+sag*4*t*(1-t)]); } return pts; };
+    string(hang(1,60),9,0,fInk,fGlow,fBulbs,10); string(hang(3,96),9,0,fInk,fGlow,fBulbs,8);
+    seed=s1;
   })();
 
   // palms out on the lawn and along the bluffs
