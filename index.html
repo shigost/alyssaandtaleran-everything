@@ -262,12 +262,12 @@ html.drawn #top .scene,html.drawn #top .flora,html.drawn #top .palms,html.drawn 
 .stage.addr:not(.open) .env-addr{display:grid}
 /* the envelope has real depth while it is closed: its face sits at the front, the back (the address side) a paper-stack's depth behind,
    and two side walls of folded paper join them, so turned edge-on it is a slim block, not a line */
-.stage{--et:calc(var(--cw) * .034)}
+.stage{--et:calc(var(--cw) * .02)}
 .stage:not(.open){transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
 .stage:not(.open) .card{transform-style:flat;-webkit-transform-style:flat}
 .stage:not(.open) .env-addr{transform:translateZ(calc(var(--et) * -1)) scaleX(-1)}
 .env-side{display:none;position:absolute;top:21%;bottom:21%;width:var(--et);z-index:1;pointer-events:none;
-  background:linear-gradient(90deg,rgba(8,60,62,.16),rgba(255,255,255,.35) 40%,rgba(8,60,62,.1)),repeating-linear-gradient(90deg,#EAF6F4 0 2px,#CBE3DF 2px 2.8px),#E3F2EF}
+  border-radius:3px/12px;background:linear-gradient(90deg,rgba(8,60,62,.22) 0%,rgba(8,60,62,.05) 22%,rgba(255,255,255,.55) 50%,rgba(8,60,62,.05) 78%,rgba(8,60,62,.2) 100%),#E6F4F1}
 .env-side.l{left:-6%;transform-origin:0 50%;transform:rotateY(90deg)}
 .env-side.r{right:-6%;transform-origin:100% 50%;transform:rotateY(-90deg)}
 .stage:not(.open) .env-side{display:block}
