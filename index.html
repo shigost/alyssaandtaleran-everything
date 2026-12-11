@@ -2368,6 +2368,7 @@ const SITE = {
         back.appendChild(el('path',{d:slv,fill:'#F4F7F8'})); Wn(back,'M-6.6 -97.6 C-5.8 -86 -5.4 -72 -4.8 -59.4 L-2.2 -59.2 C-2.8 -72 -3 -86 -2.4 -100.6 C-4.6 -100.4 -6.2 -99.4 -6.6 -97.6 Z','#A9C0C6',.45); Pk(back,slv);
         Pk(back,'M-5.4 -79.4 C-3.4 -78.6 -.6 -78.6 2.2 -79.2',{'stroke-opacity':.4}); Pk(back,'M-4.8 -63 C-2.6 -62.2 -.4 -62.2 1.6 -62.8',{'stroke-opacity':.35});
         back.appendChild(el('path',{d:'M-4.8 -59.4 C-5.8 -56 -5 -52.6 -2.2 -52 C.4 -51.8 1.6 -54.4 1.4 -59 Z',fill:SK})); Pk(back,'M-4.8 -59.4 C-5.8 -56 -5 -52.6 -2.2 -52 C.4 -51.8 1.6 -54.4 1.4 -59'); B.appendChild(back);
+        const nh=B.childNodes.length;
         // his head, turned the way he walks: an angular jaw and a straight nose, dark curls under the toque, a trim moustache
         const hd='M-7.6 -118 C-8 -124.6 -3.4 -127.4 1.2 -127.2 C6 -127 9 -123.6 9 -118.6 C9.2 -116.6 9.8 -115 10.6 -113.6 C10.8 -113 10.2 -112.6 9.4 -112.6 C9.4 -111.2 9.2 -109.8 8.2 -108.8 C6.4 -107 3.6 -106.2 .8 -106.6 C-3.2 -107.2 -6.4 -110 -7.4 -113.6 C-7.8 -115 -7.8 -116.6 -7.6 -118 Z';
         P(hd,{fill:'#E2A982'}); Wn(B,hd,SK,.55); Wn(B,'M-7.6 -118 C-7.8 -114 -6.6 -110 -3.6 -107.6 C-1 -107 0 -110 -1.4 -113 C-2.6 -116 -3.4 -119 -3.6 -122 Z','#9C5E42',.3);
@@ -2392,7 +2393,7 @@ const SITE = {
           P('M'+(x-5.4)+' -126 L'+x+' -120.4 L'+(x+5.4)+' -126 Z',{fill:'#5B3A29',opacity:.95}); P('M'+(x-5.6)+' -126.2 L'+(x+5.6)+' -126.2 L'+(x+4.4)+' -124.8 L'+(x-4.4)+' -124.8 Z',{fill:'#E9D5B7'});
           P(bowl+'M'+x+' -120 V-114 M'+(x-3.4)+' -113.6 h6.8',Object.assign({},ink,{'stroke-width':.7}));
           [-1.8,0,1.8].forEach(o=>B.appendChild(el('ellipse',{cx:x+o,cy:-126.6,rx:.8,ry:.5,fill:'#3A2418'}))); });
-        { const TR=el('g',{transform:'translate(-2.6 -1.4)'}); [...B.childNodes].slice(n0).forEach(n=>TR.appendChild(n)); B.appendChild(TR); }
+        { const TR=el('g',{transform:'translate(-2.6 -1.4)'}); [...B.childNodes].slice(n0).forEach(n=>TR.appendChild(n)); B.insertBefore(TR,B.childNodes[nh]); }  // the tray sits behind his head and hat
         svg.appendChild(W); })();
     })(document.querySelector('.room svg'));
 
