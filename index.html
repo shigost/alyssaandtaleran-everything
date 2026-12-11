@@ -131,6 +131,14 @@ ol,ul{padding:0;list-style:none}
 .flora.r{right:0;transform:scaleX(-1)}
 .flora svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 100%;animation:sway 12s ease-in-out infinite alternate}
 .flora.r svg{animation-duration:14s;animation-delay:-5s}
+.flora,.palms{transform-origin:0 100%}
+.palms{transform-origin:0 0}
+.flora.x,.palms.x{opacity:.98}
+.flora.x.l{left:15vw;width:min(30vw,240px,40vh)}
+.flora.x.r{right:15vw;width:min(30vw,240px,40vh)}
+.palms.x{--pw:min(24vw,260px,36vh)}
+.palms.x.l{left:17vw}
+.palms.x.r{right:17vw}
 
 .stage{position:relative;width:var(--cw);height:calc(var(--cw) * 1.42);margin-top:calc(var(--nav-h) * .7);margin-bottom:calc(clamp(170px,30vh,300px) * .6);perspective:1400px;font-size:calc(var(--cw) / 22);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .stage.done{cursor:default}
@@ -2067,7 +2075,19 @@ const SITE = {
       const T=(s,x,y)=>'translate('+x+' '+y+') scale('+s.toFixed(4)+') translate('+(-x)+' '+(-y)+')';
       if(far) far.setAttribute('transform',T(sf,1060,150)); if(birds) birds.setAttribute('transform',T(sf,1060,150));
       if(mid) mid.setAttribute('transform',T(sm,800,300)); if(trees) trees.setAttribute('transform',T(sm,800,300));
-      if(front) front.setAttribute('transform',T(sb,800,420)); };
+      if(front) front.setAttribute('transform',T(sb,800,420));
+      // the plants nearest us grow as we step back, and more fronds and blooms come into the edges of the frame
+      const fg=1+.32*e;
+      flora.forEach(f=>{ f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); });
+      palms.forEach(f=>{ f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
+    const flora=[], palms=[];
+    document.querySelectorAll('#top .flora').forEach(el=>flora.push({el,r:el.classList.contains('r'),x:0}));
+    document.querySelectorAll('#top .palms').forEach(el=>palms.push({el,r:el.classList.contains('r'),x:0}));
+    // the extra greenery is copied from the corner plants once their watercolor has been baked, and waits just out of frame
+    const extras=()=>{ if(reduce) return; [...flora,...palms].filter(o=>!o.x).forEach(o=>{ const c=o.el.cloneNode(true); c.classList.add('x'); c.setAttribute('aria-hidden','true');
+        const sv=c.querySelector('svg'); if(sv) sv.style.animationDelay=(-3-Math.random()*6).toFixed(1)+'s';
+        o.el.parentNode.insertBefore(c,o.el); (o.el.classList.contains('flora')?flora:palms).push({el:c,r:o.r,x:1}); }); set(); };
+    if(document.readyState==='complete') setTimeout(extras,2600); else window.addEventListener('load',()=>setTimeout(extras,2600));
     set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
   })();
 
