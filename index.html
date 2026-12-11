@@ -1955,7 +1955,13 @@ const SITE = {
             pth(S.K,'M'+(tie-dir*3)+' '+(ty-2)+'l'+(dir*6)+' 4',{stroke:'#FF5FA8','stroke-width':1.4,'stroke-opacity':.9}); };
           cur(cx,1); cur(cx+cw,-1);
           pth(S.K,roof+val+sc+inside.replace('Z','')+mat+base+'M'+cx+' '+ct+'V'+cb+'M'+(cx+cw)+' '+ct+'V'+cb,{'stroke-width':.8,'stroke-opacity':.7});
-          const sign=el('text',{x:cx+cw/2,y:ct+15,'text-anchor':'middle','font-family':"'Bodoni Moda','Didot',Georgia,serif",'font-size':12,'letter-spacing':2.4,fill:'#FF2E93'}); sign.textContent='WATERPROOF'; S.L.appendChild(sign);
+          // the sign: a white board with a pink border, mounted square on the middle of the valance, the name set inside it
+          { const mx=cx+cw/2, bw=104, bh=16, by=ct+2, bd='M'+(mx-bw/2)+' '+by+'h'+bw+'v'+bh+'h'+(-bw)+'Z';
+            S.L.appendChild(el('path',{d:'M'+(mx-bw/2+1.5)+' '+(by+bh+.6)+'h'+(bw-1)+'v1.6h'+(-(bw-1))+'Z',fill:'#1F4347',opacity:.12}));
+            S.L.appendChild(el('path',{d:bd,fill:'#FFFDFB',stroke:'#1F4347','stroke-width':.8,'stroke-opacity':.7}));
+            S.L.appendChild(el('path',{d:'M'+(mx-bw/2+2.4)+' '+(by+2.4)+'h'+(bw-4.8)+'v'+(bh-4.8)+'h'+(-(bw-4.8))+'Z',fill:'none',stroke:'#FF5FA8','stroke-width':.7}));
+            [[mx-bw/2+1.4,by+1.4],[mx+bw/2-1.4,by+1.4],[mx-bw/2+1.4,by+bh-1.4],[mx+bw/2-1.4,by+bh-1.4]].forEach(q=>S.L.appendChild(el('circle',{cx:q[0],cy:q[1],r:.55,fill:'#9AA4AE'})));
+            const sign=el('text',{x:mx,y:by+bh/2+.3,'text-anchor':'middle','dominant-baseline':'central','font-family':"'Bodoni Moda','Didot',Georgia,serif",'font-size':9.6,textLength:84,lengthAdjust:'spacing',fill:'#FF2E93'}); sign.textContent='WATERPROOF'; S.L.appendChild(sign); }
           S.W2.appendChild(el('ellipse',{cx:cx+cw/2,cy:cb+1,rx:cw*.6,ry:4,fill:'#E9C1A6',opacity:.45}));
 
           // the pool: still blue water in its white coping, a lane of light across it, two loungers and an umbrella on the far side
