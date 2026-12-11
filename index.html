@@ -392,7 +392,7 @@ main{position:relative;background:var(--paper)}
 .photo.big .kitty.down .kj,.kitty.down .kj{animation:kDown .6s cubic-bezier(.5,0,.7,.6) both}
 @keyframes kUp{0%{transform:translate(-64px,150px)}18%{transform:translate(-58px,154px) scaleY(.8)}62%{transform:translate(-22px,-26px) rotate(-12deg)}86%{transform:translate(0,2px) scaleY(.9)}100%{transform:translate(0,0)}}
 @keyframes kDown{0%{transform:translate(0,0)}20%{transform:translate(4px,-14px) rotate(10deg)}100%{transform:translate(-64px,150px)}}
-.kitty .ktail{transform-box:fill-box;transform-origin:0% 92%;animation:ktail 2.6s ease-in-out infinite alternate}
+.kitty .ktail{transform:none}
 @keyframes ktail{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
 .kitty .kblink{transform-box:fill-box;transform-origin:center;animation:kblink 5s infinite}
 @keyframes kblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
@@ -2257,6 +2257,21 @@ const SITE = {
 
     set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
   })();
+
+  /* ---- Kitty's tail: a soft noodle that waves along its length and flicks at the tip, always growing from her body ---- */
+  (function(){ const tail=document.querySelector('.kitty .ktail'); if(!tail) return; const fig=tail.closest('.photo');
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const N=14, L=2.2, f=v=>v.toFixed(2);
+    const draw=t=>{ let x=11, y=-2, a=-.05; const pts=[[x,y]];
+      const flick=Math.pow(Math.max(0,Math.sin(t*.0021)),14);   // every few seconds the tip snaps
+      for(let i=1;i<=N;i++){ const u=i/N;
+        a+= -.3*u + Math.sin(t*.0026 - i*.55)*.2*u + Math.sin(t*.0061 - i*.9)*.06*u + flick*.5*u*u*Math.sin(t*.03);
+        x+=Math.cos(a)*L; y+=Math.sin(a)*L; pts.push([x,y]); }
+      let d='M'+f(pts[0][0])+' '+f(pts[0][1]);
+      for(let i=1;i<pts.length-1;i++){ const mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2; d+='Q'+f(pts[i][0])+' '+f(pts[i][1])+' '+f(mx)+' '+f(my); }
+      const e=pts[pts.length-1]; d+='L'+f(e[0])+' '+f(e[1]); tail.setAttribute('d',d); };
+    const tick=t=>{ if(fig&&fig.classList.contains('big')) draw(t); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); })();
 
   /* ---- Milestone pictures: tap one to open it wide while the other two shrink; it settles back after 30 seconds or another tap ---- */
   (function(){
