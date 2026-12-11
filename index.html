@@ -387,6 +387,15 @@ main{position:relative;background:var(--paper)}
 .photos.ex .photo.big .drive{animation:drive 6.5s linear infinite}
 @keyframes drive{from{transform:translateX(-340px)}to{transform:translateX(330px)}}
 .portrait .wag{transform-box:view-box;transform-origin:189px 303px;animation:wag .45s ease-in-out infinite alternate}
+.kitty .kj{transform:translate(-64px,150px)}
+.photo.big .kitty .kj{animation:kUp .95s .75s cubic-bezier(.3,.6,.4,1) both}
+.photo.big .kitty.down .kj,.kitty.down .kj{animation:kDown .6s cubic-bezier(.5,0,.7,.6) both}
+@keyframes kUp{0%{transform:translate(-64px,150px)}18%{transform:translate(-58px,154px) scaleY(.8)}62%{transform:translate(-22px,-26px) rotate(-12deg)}86%{transform:translate(0,2px) scaleY(.9)}100%{transform:translate(0,0)}}
+@keyframes kDown{0%{transform:translate(0,0)}20%{transform:translate(4px,-14px) rotate(10deg)}100%{transform:translate(-64px,150px)}}
+.kitty .ktail{transform-box:fill-box;transform-origin:0% 92%;animation:ktail 2.6s ease-in-out infinite alternate}
+@keyframes ktail{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
+.kitty .kblink{transform-box:fill-box;transform-origin:center;animation:kblink 5s infinite}
+@keyframes kblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes wag{from{transform:rotate(-16deg)}to{transform:rotate(14deg)}}
 ::view-transition-group(ms0),::view-transition-group(ms1),::view-transition-group(ms2){animation-duration:.65s;}
 ::view-transition-group(ms0),::view-transition-group(ms1),::view-transition-group(ms2){animation-duration:.65s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}
@@ -648,7 +657,7 @@ footer .sig .hand svg{position:absolute;left:8%;right:0;bottom:-.05em;width:96%;
 <path d="M104.6 294 q2.2 1.2 4.4 0" fill="none" stroke="#9AA4AE" stroke-width=".8" stroke-linecap="round"/><path d="M95 303.6 q3 1.6 6 .4" fill="none" stroke="#5A6270" stroke-width=".6"/>
 <path d="M120.4 287.6 C123.4 294 123.6 300 121.6 306" fill="none" stroke="#81D8D0" stroke-width="2.6" stroke-linecap="round"/><circle cx="122.6" cy="302" r="1.4" fill="#F6C343"/>
 <path d="M134 289 C146 286 162 286 176 290" fill="none" stroke="#6E7682" stroke-width="1" stroke-opacity=".55" stroke-linecap="round"/>
-<path d="M150 278 q2 -3 4 0 q2 -3 4 0 q0 3 -4 5 q-4 -2 -4 -5 Z" fill="#F6B6CF" opacity=".0" class="heart"/></g></svg><figcaption>Taleran making partner</figcaption></figure>
+<path d="M150 278 q2 -3 4 0 q2 -3 4 0 q0 3 -4 5 q-4 -2 -4 -5 Z" fill="#F6B6CF" opacity=".0" class="heart"/></g><g class="kitty" transform="translate(122 165)"><g class="kj"><g class="kb"><path class="ktail" d="M11 -2 C24 -1 28 -12 21 -21" fill="none" stroke="#26282E" stroke-width="3.6" stroke-linecap="round"/><path d="M-13 0 C-18 -13 -15 -29 -5 -33.5 C5 -36 14 -27 15.5 -13 C16.4 -4 13 0 8 0 Z" fill="#26282E"/><path d="M2 -30 C9 -27 13 -19 13.4 -10" fill="none" stroke="#5A6270" stroke-width=".8" stroke-opacity=".7"/><path d="M-9 0 V-13 M-3 0 V-12" fill="none" stroke="#4A505C" stroke-width=".8"/><path d="M-14.6 -45 L-13.4 -57 L-6.4 -49 Z M1.2 -49 L6.4 -57.4 L7.4 -44.6 Z" fill="#26282E"/><path d="M-12.6 -48.6 L-12.2 -54 L-9 -50.2 Z M3.6 -50.4 L5.8 -54.4 L6 -48 Z" fill="#E7A3B9" opacity=".8"/><ellipse cx="-3.6" cy="-41.6" rx="11" ry="9.8" fill="#26282E"/><ellipse cx="-8.4" cy="-43" rx="2.4" ry="2.1" fill="#E3D35E"/><ellipse cx="0.8" cy="-43" rx="2.4" ry="2.1" fill="#E3D35E"/><path class="kblink" d="M-8.4 -44.6 v3.2 M0.8 -44.6 v3.2" stroke="#15161A" stroke-width="1.2" stroke-linecap="round"/><path d="M-4.6 -39.4 l1 1.2 l1 -1.2 z" fill="#E7A3B9"/><path d="M-11 -38.6 l-9 -1.4 M-11 -37.4 l-8.6 1.4 M2 -38.6 l9 -1.4 M2 -37.4 l8.6 1.4" stroke="#C9CDD4" stroke-width=".45" stroke-linecap="round"/><path d="M-11.6 -32.6 Q-4 -28.4 4.6 -32" fill="none" stroke="#81D8D0" stroke-width="2" stroke-linecap="round"/><circle cx="-3.6" cy="-29.8" r="1.3" fill="#FFD25E"/></g></g></g></svg><figcaption>Taleran making partner</figcaption></figure>
           <figure class="photo portrait"><svg viewBox="0 0 300 220" data-open="-100 0 500 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The two of us in a black BMW Z4 with the soft top down, driving the coast road past the Crystal Cove cottages, palms on the bluff and Catalina on the horizon"></svg><figcaption>Our first year in California</figcaption></figure>
         </div>
       </div>
@@ -2247,7 +2256,11 @@ const SITE = {
           if(!v.dataset.par) v.dataset.par=v.getAttribute('preserveAspectRatio')||''; v.setAttribute('preserveAspectRatio',small?'xMidYMid slice':v.dataset.par); } }); box.classList.toggle('ex',!!big); };
     // the pictures only carry transition names while they're moving: named elements cost the page on every frame
     const names=on=>figs.forEach((f,i)=>f.style.viewTransitionName=on?'ms'+i:'');
-    const go=big=>{ clearTimeout(timer); const run=()=>apply(big);
+    const go=(big,now)=>{ clearTimeout(timer);
+      // Kitty hops down off the desk before that picture shrinks
+      const was=figs.find(f=>f.classList.contains('big')), kit=was&&was.querySelector('.kitty');
+      if(kit&&!now&&!reduce&&big!==was){ kit.classList.add('down'); setTimeout(()=>{ kit.classList.remove('down'); go(big,1); },560); return; }
+      const run=()=>apply(big);
       if(document.startViewTransition&&!reduce){ names(true); const t=document.startViewTransition(run); t.finished.finally(()=>names(false)); } else run();
       if(big){ timer=setTimeout(()=>go(null),30000);
         setTimeout(()=>{ const r=box.getBoundingClientRect(); if(r.top<60||r.top>window.innerHeight*.5) window.scrollBy({top:r.top-90,behavior:reduce?'auto':'smooth'}); },reduce?0:680); } };
