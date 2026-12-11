@@ -1061,6 +1061,8 @@ const SITE = {
 
   // the balcony: a stone balustrade we're looking over, lanterns on its posts, and lights strung overhead from wing to wing
   (function(){
+    // the earlier straight balustrade, run into a scratch group only so the random draw for everything after stays the same
+    const OLDB=(fFill,fWash,fInk,fGlow,fBulbs,glow)=>{
     const rail=302, foot=340;
     fFill.appendChild(el('path',{d:'M-40 '+rail+'H1640V420H-40Z'}));
     fWash.appendChild(el('rect',{x:-40,y:rail,width:1680,height:120,fill:'#FFF0E2',opacity:.8}));
@@ -1079,6 +1081,62 @@ const SITE = {
     // garland with blooms along the rail
     let g=''; for(let x=-40;x<1640;x+=12){ const y=rail-1+jit(1.5); glow.appendChild(el('ellipse',{cx:f1(x),cy:f1(y),rx:'4',ry:'1.8',fill:'#6FD0C8',opacity:'.8',transform:'rotate('+f1(jit(60))+' '+f1(x)+' '+f1(y)+')'}));
       if(rnd()<.18) fBulbs.appendChild(el('circle',{cx:f1(x+jit(4)),cy:f1(y-1),r:'1.8',fill:rnd()<.5?'#F6B6CF':'#fff',stroke:'#1F4347','stroke-width':.25,'stroke-opacity':.4})); }
+    };
+    const X0=seed, scr=el('g'); OLDB(scr,scr,scr,scr,scr,scr); const X1=seed; seed=X0;
+    // the back balcony of the Waldorf: a round overlook jutting out at the center, a curving stair sweeping down on each side,
+    // stone balustrades with lanterns, and a fountain below where the walk runs out across the lawn
+    const BAL=(pts,h0,h1,step)=>{ // balustrade along a polyline: top rail, base, and vase balusters, shorter as it goes away
+      let d='', top='M', base='M'; const L=[]; let acc=0; for(let i=0;i<pts.length;i++){ if(i) acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); L.push(acc); }
+      const at=s=>{ let j=1; while(j<pts.length-1&&L[j]<s) j++; const u=(s-L[j-1])/((L[j]-L[j-1])||1), a=pts[j-1], b=pts[j]; return [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, h0+(h1-h0)*(s/acc)]; };
+      for(let s2=0;s2<=acc;s2+=4){ const q=at(s2); top+=(s2?'L':'')+f1(q[0])+' '+f1(q[1]-q[2]); base+=(s2?'L':'')+f1(q[0])+' '+f1(q[1]); }
+      for(let s2=step/2;s2<acc;s2+=step){ const q=at(s2), h=q[2], x=q[0], y=q[1]-h;
+        d+='M'+f1(x)+' '+f1(y+h*.16)+'c'+f1(-h*.13)+' '+f1(h*.2)+' '+f1(-h*.13)+' '+f1(h*.38)+' 0 '+f1(h*.48)+'c'+f1(h*.13)+' '+f1(-h*.1)+' '+f1(h*.13)+' '+f1(-h*.28)+' 0 '+f1(-h*.48)
+          +'M'+f1(x)+' '+f1(y+h*.64)+'c'+f1(-h*.12)+' '+f1(h*.1)+' '+f1(-h*.12)+' '+f1(h*.26)+' 0 '+f1(h*.36)+'c'+f1(h*.12)+' '+f1(-h*.1)+' '+f1(h*.12)+' '+f1(-h*.26)+' 0 '+f1(-h*.36); }
+      const topPts=[]; for(let s2=0;s2<=acc;s2+=4){ const q=at(s2); topPts.push([q[0],q[1]-q[2]]); }
+      return {d, top, base, topPts}; };
+    const arc=[]; for(let i=0;i<=40;i++){ const th=Math.PI*i/40; arc.push([800-232*Math.cos(th), 340-40*Math.sin(th)]); }
+    const curve=(p0,c,p1,n)=>{ const o=[]; for(let i=0;i<=n;i++){ const t=i/n,u=1-t; o.push([u*u*p0[0]+2*u*t*c[0]+t*t*p1[0], u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]]); } return o; };
+    // lawn level below: a round fountain at the foot of the overlook, the walk running out from it
+    fWash.appendChild(el('ellipse',{cx:800,cy:279,rx:78,ry:10,fill:'#FFF0E2',opacity:.95})); fWash.appendChild(el('ellipse',{cx:800,cy:279,rx:66,ry:7.6,fill:'#8FD9D2',opacity:.9}));
+    fInk.appendChild(el('path',{d:'M722 279a78 10 0 1 0 156 0a78 10 0 1 0 -156 0M734 279a66 7.6 0 1 0 132 0a66 7.6 0 1 0 -132 0',fill:'none','stroke-opacity':.5,'stroke-width':.7}));
+    fInk.appendChild(el('path',{d:'M800 276 c-3 -6 -6 -8 -10 -9 M800 276 c3 -6 6 -8 10 -9 M800 276v-10',fill:'none',stroke:'#6FC7C0','stroke-opacity':.8,'stroke-width':.9}));
+    [-1,1].forEach(sd=>{ const S=x=>800+sd*(x-800);
+      // the stair: inner edge leaves the end of the overlook, outer edge swings wide, both curving down to the lawn
+      const inner=curve([S(568),340],[S(520),318],[S(430),298],14), outer=curve([S(520),356],[S(450),330],[S(372),306],14);
+      const band='M'+P(inner)+'L'+P(outer.slice().reverse())+'Z';
+      fFill.appendChild(el('path',{d:band})); fWash.appendChild(el('path',{d:band,fill:'#FFF0E2',opacity:.95}));
+      let st=''; for(let i=1;i<14;i++) st+='M'+f1(inner[i][0])+' '+f1(inner[i][1])+'L'+f1(outer[i][0])+' '+f1(outer[i][1]);
+      fInk.appendChild(el('path',{d:st,fill:'none','stroke-opacity':.35,'stroke-width':.6}));
+      for(let i=0;i<14;i+=2) fWash.appendChild(el('path',{d:'M'+P([inner[i],inner[i+1],outer[i+1],outer[i]])+'Z',fill:'#E9C1A6',opacity:.28}));
+      // the stair's own balustrade, on its outer edge, and a low wall on its inner edge
+      const Bo=BAL(outer,24,15,7), Bi=BAL(inner,10,7,100);
+      const face='M'+P(outer)+'L'+P(Bo.topPts.slice().reverse())+'Z'; fFill.appendChild(el('path',{d:face,'fill-opacity':.55}));
+      fInk.appendChild(el('path',{d:Bo.d+Bo.top+Bo.base+Bi.top,fill:'none','stroke-opacity':.55,'stroke-width':.7}));
+      // the terrace balustrade out to the edge of the scene, meeting the top of the stair
+      const side=[[S(-60),360],[S(520),356]], Bs=BAL(side,26,24,8);
+      fFill.appendChild(el('path',{d:'M'+P(side)+'L'+P(Bs.topPts.slice().reverse())+'Z','fill-opacity':.55}));
+      fInk.appendChild(el('path',{d:Bs.d+Bs.top+Bs.base,fill:'none','stroke-opacity':.55,'stroke-width':.75}));
+      // lanterns at the top and the foot of each stair
+      [[S(520),356-26,1],[S(372),306-15,.7],[S(568),340-24,.95]].forEach(q=>{ const [px,py,k]=q;
+        fInk.appendChild(el('path',{d:'M'+f1(px-6*k)+' '+f1(py)+'h'+f1(12*k)+'v'+f1(26*k)+'h'+f1(-12*k)+'z',fill:'#FFF6EC','stroke-opacity':.6,'stroke-width':.8}));
+        fGlow.appendChild(el('circle',{cx:f1(px),cy:f1(py-9*k),r:f1(8*k),fill:'#FFD25E',opacity:.5}));
+        fInk.appendChild(el('path',{d:'M'+f1(px-4*k)+' '+f1(py)+'v'+f1(-9*k)+'l'+f1(4*k)+' '+f1(-4*k)+'l'+f1(4*k)+' '+f1(4*k)+'v'+f1(9*k)+'z',fill:'#FFF6D8','stroke-opacity':.6,'stroke-width':.7}));
+        fInk.appendChild(el('path',{class:'flame',d:'M'+f1(px-1.4*k)+' '+f1(py-3*k)+'c'+f1(-.6*k)+' '+f1(-2*k)+' '+f1(1.4*k)+' '+f1(-3*k)+' '+f1(1.4*k)+' '+f1(-5*k)+'c'+f1(.6*k)+' '+f1(1.6*k)+' '+f1(1.4*k)+' '+f1(3*k)+' 0 '+f1(5*k)+'z',fill:'#FFD25E',stroke:'none'})); });
+    });
+    // the round overlook itself: its floor at our level, its curved balustrade bowing out toward the sea
+    const Ba=BAL(arc,24,21,7.5);
+    const floor='M-60 360L'+P(arc)+'L1660 360V420H-60Z';
+    fFill.appendChild(el('path',{d:floor})); fWash.appendChild(el('path',{d:floor,fill:'#FFF0E2',opacity:.85}));
+    fFill.appendChild(el('path',{d:'M'+P(arc)+'L'+P(Ba.topPts.slice().reverse())+'Z','fill-opacity':.55}));
+    fInk.appendChild(el('path',{d:Ba.d+Ba.top+Ba.base,fill:'none','stroke-opacity':.55,'stroke-width':.75}));
+    // paving: rings that follow the curve of the overlook, and joints running toward us
+    let pv=''; [372,388,406].forEach((yy,i)=>{ const k=1+(i+1)*.12; pv+='M-60 '+yy; for(let j=0;j<=24;j++){ const th=Math.PI*j/24; pv+='L'+f1(800-232*k*Math.cos(th))+' '+f1(yy-14*Math.sin(th)); } pv+='L1660 '+yy; });
+    for(let i=-6;i<=6;i++) pv+=line(800+i*130,420,800+i*96,352,.4);
+    fInk.appendChild(el('path',{d:pv,fill:'none','stroke-opacity':.14,'stroke-width':.6}));
+    // garland with blooms along the overlook's rail
+    Ba.topPts.forEach((q,i)=>{ if(i%3) return; const x=q[0], y=q[1]+1+jit(1.4); glow.appendChild(el('ellipse',{cx:f1(x),cy:f1(y),rx:'4',ry:'1.8',fill:'#6FD0C8',opacity:'.8',transform:'rotate('+f1(jit(60))+' '+f1(x)+' '+f1(y)+')'}));
+      if(rnd()<.22) fBulbs.appendChild(el('circle',{cx:f1(x+jit(4)),cy:f1(y-1),r:'1.8',fill:rnd()<.5?'#F6B6CF':'#fff',stroke:'#1F4347','stroke-width':.25,'stroke-opacity':.4})); });
+    seed=X1;
     // lights strung across the sky from the near corners of the two wings
     // (the old free-floating strings are still run into a scratch group so the random draw for everything after stays the same)
     const s0=seed, scratch=el('g'); string([[-20,-30],[300,20],[560,48],[800,56],[1040,48],[1300,20],[1620,-30]],9,0,scratch,scratch,scratch,10);
@@ -1142,7 +1200,7 @@ const SITE = {
     }
     bushes.appendChild(el('path',{d:d}));
   }
-  [[200,262,90],[330,258,70],[1250,258,70],[1340,262,90],[560,248,50],[990,248,50]].forEach(b=>bush(b[0],b[1],b[2]));
+  [[200,262,90],[330,258,70],[1250,258,70],[1340,262,90],[600,272,50],[950,272,50]].forEach(b=>bush(b[0],b[1],b[2]));
 
   /* ---- Gulls that flap and shrink into the distance ---- */
   const birds=document.getElementById('birds');
