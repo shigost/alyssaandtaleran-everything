@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A celebration | Waldorf Astoria Monarch Beach, Dana Point, December 19th, 2026</title>
+<title>A celebration | Waldorf Astoria Monarch Beach, December 19th, 2026</title>
 <meta name="color-scheme" content="light only">
 <meta name="robots" content="noindex">
-<meta name="description" content="A private celebration at Waldorf Astoria Monarch Beach, Dana Point, California on Saturday, December 19th, 2026. Cocktail hour and dinner by the sea.">
+<meta name="description" content="A private celebration at Waldorf Astoria Monarch Beach on Saturday, December 19th, 2026. Cocktail hour and dinner by the sea.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&family=Allura&family=Pinyon+Script&family=Imperial+Script&display=swap" rel="stylesheet">
@@ -356,6 +356,7 @@ main{position:relative;background:var(--paper)}
 @keyframes pBub{from{transform:translateY(0);opacity:.9}to{transform:translateY(-8px);opacity:0}}
 .portrait:not(.play) *{animation-play-state:paused}
 #top.rest *,#top.rest{animation-play-state:paused!important}
+.stage.scrolled:not(.spinning):not(.flipside) .card{transform-style:flat}
 .photo:first-child{grid-row:span 2;aspect-ratio:3/4;min-height:0}
 .photo::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:var(--chrome);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 
@@ -578,7 +579,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
         <div>
           <dt>Where</dt>
           <dd class="big">Clemente Room</dd>
-          <dd class="small">Waldorf Astoria, Dana Point</dd>
+          <dd class="small">Waldorf Astoria Monarch Beach</dd>
         </div>
       </dl>
     </div>
@@ -615,7 +616,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
     <section class="sec" id="weekend">
       <header>
         <h2>The evening</h2>
-        <p class="lede">Saturday, December 19th, in the Clemente Room at Waldorf Astoria, Dana Point.</p>
+        <p class="lede">Saturday, December 19th, in the Clemente Room at Waldorf Astoria Monarch Beach.</p>
       </header>
       <ol class="timeline body">
         <li>
@@ -641,7 +642,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
 
 <footer>
   <div class="big">See you there</div>
-  <p>Waldorf Astoria Monarch Beach, Dana Point, California, December 19th, 2026</p>
+  <p>Waldorf Astoria Monarch Beach, December 19th, 2026</p>
   <p class="sig">Made by Alyssa Stills</p>
 </footer>
 
@@ -946,13 +947,16 @@ const SITE = {
     L.K.appendChild(el('path',{d:t,'stroke-width':.6,'stroke-opacity':.45})); }
 
   // phones: the scene is drawn whole (as on desktop), starts close in, and pulls back to the full view as you scroll
-  (function(){ const sc=$('scene'), hero=$('top'); if(!sc||!hero||window.innerWidth>=760) return;
-    const h=sc.getBoundingClientRect().height; if(!h) return; const W=h*1600/520;
-    sc.classList.add('zoomy'); sc.style.width=W.toFixed(0)+'px';
-    const z0=Math.min(1,Math.max(.62,window.innerWidth/W*1.7)), z1=window.innerWidth/W;
-    let tk=false; const set=()=>{ tk=false; const k=Math.min(1,Math.max(0,window.scrollY/(hero.offsetHeight*.55))), e=k*k*(3-2*k);
-      sc.style.transform='translateX(-50%) scale('+(z0+(z1-z0)*e).toFixed(4)+')'; };
-    set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true}); })();
+  (function(){ const sc=$('scene'), hero=$('top'); if(!sc||!hero) return;
+    let z0=1, z1=1, on=false, tk=false;
+    const set=()=>{ tk=false; if(!on) return; const z=z1; sc.style.transform='translateX(-50%) scale('+z.toFixed(4)+')'; const lv=$('sceneLive'); if(lv) lv.style.transform=sc.style.transform; };
+    const layout=()=>{ on=window.innerWidth<760; sc.classList.toggle('zoomy',on);
+      const lv=$('sceneLive'); if(lv){ lv.classList.toggle('zoomy',on); }
+      if(!on){ sc.style.width=''; sc.style.transform=''; if(lv){ lv.style.width=''; lv.style.transform=''; } return; }
+      const h=sc.offsetHeight||sc.getBoundingClientRect().height; if(!h){ on=false; return; } const W=h*1600/520;
+      sc.style.width=W.toFixed(0)+'px'; if(lv) lv.style.width=sc.style.width; z1=Math.min(1,window.innerWidth/W*1.15); set(); };
+    layout(); window.addEventListener('resize',()=>requestAnimationFrame(layout));
+    })();
   // how much of the scene this screen shows, so the wings can step in on a phone and still be seen beside the invitation
   const visL=(()=>{ const r=$('scene').getBoundingClientRect(); if(!r.width) return 0; const k=Math.max(r.width/1600,r.height/520); return Math.max(0,800-r.width/k/2); })();
   const WXN=Math.max(-60,visL-40), WXF=WXN+(800-WXN)*(visL>120?.4:.5);      // near and far ends of the left wing
@@ -1144,7 +1148,7 @@ const SITE = {
     // each string is tied to the eaves of the two wings, at the same room on each side, and sags across the courtyard
     const hang=(i,mid)=>{ const a=WEV[-1][i], b=WEV[1][i], sag=mid-(a[1]+b[1])/2, pts=[];
       for(let k=0;k<=8;k++){ const t=k/8; pts.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t+sag*4*t*(1-t)]); } return pts; };
-    string(hang(1,60),9,0,fInk,fGlow,fBulbs,10); string(hang(3,96),9,0,fInk,fGlow,fBulbs,8);
+    string(hang(1,60),9,0,bldgs,glow,bulbs,10); string(hang(3,96),9,0,bldgs,glow,bulbs,8);
     seed=s1;
   })();
 
@@ -1679,7 +1683,7 @@ const SITE = {
     let ticking=false;
     window.addEventListener('scroll',()=>{ if(ticking) return; ticking=true; requestAnimationFrame(()=>{ ticking=false;
       const h=hero.offsetHeight, pr=window.scrollY/h; if(pr>1.1) return;
-      setMx(.5+.5*Math.sin(pr*7)); stage.style.setProperty('--ty',(pr*9).toFixed(2)); }); },{passive:true});
+      setMx(.5+.5*Math.sin(pr*7)); }); },{passive:true});   // only the light moves on scroll: tilting the card here pushed half of it behind the page
     // phones that share motion without asking (Android) also catch the light when tilted
     if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission!=='function'){
       window.addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; setMx(Math.min(1,Math.max(0,.5+e.gamma/50))); },{passive:true});
@@ -2034,6 +2038,28 @@ const SITE = {
     if(document.readyState==='complete') setTimeout(run,900); else window.addEventListener('load',()=>setTimeout(run,900));
     const top=document.getElementById('top');
     if(top&&'IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>top.classList.toggle('rest',!e.isIntersecting))).observe(top);
+  })();
+
+  /* ---- Dolly zoom: scrolling down, you step back off the balcony toward the restaurant while the view zooms in,
+          so the balcony holds still, the lawn and wings press in a little, and the sea and Catalina loom large. Scroll up to walk back out. ---- */
+  (function(){
+    const sc=document.getElementById('scene'), lv=document.getElementById('sceneLive'), hero=document.getElementById('top'), stage=document.getElementById('stage');
+    if(!sc||!hero) return; const NS='http://www.w3.org/2000/svg';
+    const wrap=(ids)=>{ const g=document.createElementNS(NS,'g'), first=document.getElementById(ids[0]); if(!first) return null; sc.insertBefore(g,first);
+      let n=first; const stop=ids[1]?document.getElementById(ids[1]):null; while(n&&n!==stop){ const nx=n.nextSibling; g.appendChild(n); n=nx; } return g; };
+    const far=wrap(['farWash','hillFill']), mid=wrap(['hillFill','frontFill']), front=wrap(['frontFill',null]);
+    const trees=document.getElementById('trees'), birds=document.getElementById('birds');
+    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tk=false;
+    const set=()=>{ tk=false; const k=Math.min(1,Math.max(0,window.scrollY/(hero.offsetHeight*.8))), e=k*k*(3-2*k);
+      if(stage) stage.classList.toggle('scrolled',window.scrollY>8);
+      if(reduce) return;
+      const sf=1+.16*e, sm=1+.04*e, sb=1;
+      const T=(s,x,y)=>'translate('+x+' '+y+') scale('+s.toFixed(4)+') translate('+(-x)+' '+(-y)+')';
+      if(far) far.setAttribute('transform',T(sf,1060,150)); if(birds) birds.setAttribute('transform',T(sf,1060,150));
+      if(mid) mid.setAttribute('transform',T(sm,800,300)); if(trees) trees.setAttribute('transform',T(sm,800,300));
+      if(front) front.setAttribute('transform',T(sb,800,420)); };
+    set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
   })();
 })();
 </script>
