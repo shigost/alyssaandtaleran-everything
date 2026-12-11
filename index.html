@@ -2486,76 +2486,170 @@ const SITE = {
   })();
 })();
 
-  /* ---- Ambient sound, opt in only: the sea, a breeze and the odd gull up top, blending into a soft dining room
-          (murmur, clinking glasses, a guitar now and then) as you scroll down to dinner. Everything is made live with
-          Web Audio, so there are no sound files to download and nothing plays until a guest taps the speaker. ---- */
+  /* ---- Ambient sound, opt in only: the sea and the odd gull or songbird up top, blending into a dining room as you scroll down to
+          dinner: people talking at nearby tables (little synthesized voices with real vowels, so it reads as chatter, not wind), laughter,
+          cutlery on plates, clinking glasses, a pour, a cocktail shaker, the rare cork, and a guitar now and then. Everything is made live
+          with Web Audio, so there are no sound files to download and nothing plays until a guest taps the speaker. ---- */
   (function(){
     const btn=document.getElementById('sound'); if(!btn) return;
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC){ btn.remove(); return; }
     let ctx=null, master, outBus, inBus, on=false, timers=[], asked=false;
-    const R=(a,b)=>a+Math.random()*(b-a);
+    const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
     const later=(f,ms)=>{ const t=setTimeout(()=>{ timers=timers.filter(x=>x!==t); if(on) f(); },ms); timers.push(t); };
     function noise(sec,kind){ const n=Math.floor(ctx.sampleRate*sec), b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0);
       let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,last=0;
       for(let i=0;i<n;i++){ const w=Math.random()*2-1;
         if(kind==='brown'){ last=(last+.02*w)/1.02; d[i]=last*3.5; }
+        else if(kind==='white') d[i]=w*.5;
         else { b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016834; d[i]=(b0+b1+b2+b3+b4+b5+w*.5362)*.11; } }
-      // fade the loop seam
       const f=Math.floor(ctx.sampleRate*.05); for(let i=0;i<f;i++){ const k=i/f; d[i]*=k; d[n-1-i]*=k; }
       return b; }
-    function loop(buf,dest,filt){ const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.loopStart=R(0,.5); let node=s;
-      (filt||[]).forEach(f=>{ const q=ctx.createBiquadFilter(); q.type=f[0]; q.frequency.value=f[1]; if(f[2]) q.Q.value=f[2]; node.connect(q); node=q; });
+    function filt(type,f,q){ const b=ctx.createBiquadFilter(); b.type=type; b.frequency.value=f; if(q) b.Q.value=q; return b; }
+    function chain(nodes){ for(let i=0;i<nodes.length-1;i++) nodes[i].connect(nodes[i+1]); return nodes[0]; }
+    function loop(buf,dest,fl){ const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; let node=s;
+      (fl||[]).forEach(f=>{ const q=filt(f[0],f[1],f[2]); node.connect(q); node=q; });
       const g=ctx.createGain(); g.gain.value=0; node.connect(g); g.connect(dest); s.start(0,R(0,3)); return g; }
     function pan(dest,x){ if(!ctx.createStereoPanner) return dest; const p=ctx.createStereoPanner(); p.pan.value=x; p.connect(dest); return p; }
+    function gain(v,dest){ const g=ctx.createGain(); g.gain.value=v; if(dest) g.connect(dest); return g; }
+    // a one-shot burst of noise through a filter, for clicks, pours and ice
+    let WHITE=null;
+    function burst(dest,t,dur,type,f,q,amp,atk){ const s=ctx.createBufferSource(); s.buffer=WHITE; const b=filt(type,f,q), g=ctx.createGain();
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(amp,t+(atk||.002)); g.gain.exponentialRampToValueAtTime(.00005,t+dur);
+      s.connect(b); b.connect(g); g.connect(dest); s.start(t,R(0,1.5)); s.stop(t+dur+.05); return {s,b,g}; }
+    function ring(dest,t,fr,amp,dec){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=fr;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(amp,t+.002); g.gain.exponentialRampToValueAtTime(.00005,t+dec);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t+dec+.05); }
 
     function build(){
-      ctx=new AC(); master=ctx.createGain(); master.gain.value=0;
+      ctx=new AC(); master=ctx.createGain(); master.gain.value=0; WHITE=noise(3,'white');
       const comp=ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
-      outBus=ctx.createGain(); inBus=ctx.createGain(); outBus.connect(master); inBus.connect(master);
+      outBus=gain(0,master); inBus=gain(0,master);
       const pink=noise(6,'pink'), brown=noise(6,'brown');
-      // the sea: low rolling swell plus the wash of each wave
-      const sea=loop(brown,outBus,[['lowpass',420]]), wash=loop(pink,pan(outBus,-.2),[['bandpass',1600,.6]]);
-      const wave=()=>{ const t=ctx.currentTime, up=R(2.4,3.6), dn=R(4,6), pk=R(.5,.85);
-        sea.gain.cancelScheduledValues(t); sea.gain.setValueAtTime(sea.gain.value,t); sea.gain.linearRampToValueAtTime(pk,t+up); sea.gain.linearRampToValueAtTime(.18,t+up+dn);
-        wash.gain.cancelScheduledValues(t); wash.gain.setValueAtTime(wash.gain.value,t); wash.gain.linearRampToValueAtTime(.015,t+up*.8); wash.gain.linearRampToValueAtTime(pk*.13,t+up+.4); wash.gain.linearRampToValueAtTime(.008,t+up+dn);
+
+      /* ---------- outdoors ---------- */
+      // the sea: a low rolling swell plus a soft wash as each wave breaks
+      const sea=loop(brown,outBus,[['lowpass',380]]), wash=loop(pink,pan(outBus,-.2),[['bandpass',1100,.7],['lowpass',2600]]);
+      const wave=()=>{ const t=ctx.currentTime, up=R(2.6,3.8), dn=R(4,6.5), pk=R(.5,.8);
+        sea.gain.cancelScheduledValues(t); sea.gain.setValueAtTime(sea.gain.value,t); sea.gain.linearRampToValueAtTime(pk,t+up); sea.gain.linearRampToValueAtTime(.2,t+up+dn);
+        wash.gain.cancelScheduledValues(t); wash.gain.setValueAtTime(wash.gain.value,t); wash.gain.linearRampToValueAtTime(.006,t+up*.8); wash.gain.linearRampToValueAtTime(pk*.07,t+up+.5); wash.gain.linearRampToValueAtTime(.004,t+up+dn);
         later(wave,(up+dn-R(.3,1.2))*1000); };
-      // a breeze that comes and goes
-      const air=loop(pink,pan(outBus,.3),[['bandpass',700,.4],['lowpass',2400]]);
-      const gust=()=>{ const t=ctx.currentTime, d=R(4,9); air.gain.setValueAtTime(air.gain.value,t); air.gain.linearRampToValueAtTime(R(.03,.09),t+d); later(gust,d*1000); };
+      // only the faintest breeze now
+      const air=loop(pink,pan(outBus,.3),[['bandpass',500,.5],['lowpass',1400]]);
+      const gust=()=>{ const t=ctx.currentTime, d=R(5,10); air.gain.setValueAtTime(air.gain.value,t); air.gain.linearRampToValueAtTime(R(.004,.016),t+d); later(gust,d*1000); };
       // the odd gull, far off
-      const gull=()=>{ const t0=ctx.currentTime+.05, p=pan(outBus,R(-.8,.8)), bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700; bp.Q.value=1.2; bp.connect(p);
-        const n=Math.floor(R(2,4)), base=R(1250,1550);
+      const gull=()=>{ const t0=ctx.currentTime+.05, bp=filt('bandpass',1700,1.2); bp.connect(pan(outBus,R(-.8,.8)));
+        const n=RI(2,4), base=R(1250,1550);
         for(let i=0;i<n;i++){ const t=t0+i*R(.28,.4), o=ctx.createOscillator(), g=ctx.createGain(), d=R(.18,.3); o.type='triangle';
           o.frequency.setValueAtTime(base*.8,t); o.frequency.linearRampToValueAtTime(base*1.25,t+d*.35); o.frequency.linearRampToValueAtTime(base*.7,t+d);
-          g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.022,t+.03); g.gain.exponentialRampToValueAtTime(.0005,t+d); o.connect(g); g.connect(bp); o.start(t); o.stop(t+d+.05); }
-        later(gull,R(14,30)*1000); };
-      // the dining room: a few voices of murmur, each wandering in pitch and loudness like talk across the room
-      const mur=ctx.createGain(); mur.gain.value=1; const ml=ctx.createBiquadFilter(); ml.type='lowpass'; ml.frequency.value=1500; mur.connect(ml); ml.connect(inBus);
-      const voices=[0,1,2,3,4].map(i=>{ const s=ctx.createBufferSource(); s.buffer=pink; s.loop=true; const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=R(300,900); f.Q.value=R(2.5,4);
-        const g=ctx.createGain(); g.gain.value=0; s.connect(f); f.connect(g); g.connect(pan(mur,R(-.7,.7))); s.start(0,R(0,5)); return {f,g}; });
-      const talk=v=>{ const t=ctx.currentTime, d=R(.12,.3); v.g.gain.setTargetAtTime(Math.random()<.25?.02:R(.12,.32),t,d*.5); v.f.frequency.setTargetAtTime(R(280,950),t,d); later(()=>talk(v),d*1000); };
-      const room=loop(pink,inBus,[['lowpass',600]]); room.gain.value=.12;
-      // glasses touching now and then
-      const clink=()=>{ const n=Math.random()<.4?2:1, p=pan(inBus,R(-.7,.7));
-        for(let k=0;k<n;k++){ const t=ctx.currentTime+.05+k*R(.09,.16), v=R(.012,.03);
-          [1,1.47,2.09,2.76].forEach((m,j)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=R(2350,2550)*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v/(j+1),t+.004); g.gain.exponentialRampToValueAtTime(.00008,t+R(.5,.9)/(j*.4+1)); o.connect(g); g.connect(p); o.start(t); o.stop(t+1); }); }
-        later(clink,R(2.5,7)*1000); };
+          g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.02,t+.03); g.gain.exponentialRampToValueAtTime(.0005,t+d); o.connect(g); g.connect(bp); o.start(t); o.stop(t+d+.05); }
+        later(gull,R(16,34)*1000); };
+      // a little songbird in the palms: a quick run of chirps, each its own song
+      const bird=()=>{ const t0=ctx.currentTime+.05, p=pan(outBus,R(-.9,.9)), song=RI(0,2), n=RI(3,8), base=R(2600,3800);
+        for(let i=0;i<n;i++){ const t=t0+i*R(.09,.15), o=ctx.createOscillator(), g=ctx.createGain(), d=R(.05,.09); o.type='sine';
+          const a=song===0?base*1.25:song===1?base*.9:base*(1+.08*i), b=song===0?base*.8:song===1?base*1.3:base*(1.15+.08*i);
+          o.frequency.setValueAtTime(a,t); o.frequency.exponentialRampToValueAtTime(b,t+d);
+          g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.012,t+.008); g.gain.exponentialRampToValueAtTime(.0003,t+d); o.connect(g); g.connect(p); o.start(t); o.stop(t+d+.02); }
+        later(bird,R(5,14)*1000); };
+
+      /* ---------- the dining room ---------- */
+      // a warm room: dry sound plus a soft reverb so everything sits in the same space
+      const dry=gain(1,inBus), verb=ctx.createConvolver(), wet=gain(.55,inBus); verb.connect(wet);
+      { const sr=ctx.sampleRate, len=Math.floor(sr*1.8), ir=ctx.createBuffer(2,len,sr);
+        for(let c=0;c<2;c++){ const d=ir.getChannelData(c); let lp=0; for(let i=0;i<len;i++){ lp=lp*.6+(Math.random()*2-1)*.4; d[i]=lp*Math.exp(-i/sr*3.4); } }
+        verb.buffer=ir; }
+      const room=(x,send)=>{ const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain(); if(p.pan) p.pan.value=x; p.connect(dry); const s=gain(send==null?.5:send,verb); p.connect(s); return p; };
+      // a low room hum (no hiss, so it never sounds like wind)
+      const hum=loop(brown,dry,[['lowpass',160]]); hum.gain.value=.025;
+
+      // people talking: each voice is a buzz shaped by vowel formants, spoken in syllables and phrases with a falling pitch
+      const VOW=[[730,1090,2440],[530,1840,2480],[270,2290,3010],[570,840,2410],[300,870,2240],[660,1720,2410],[490,1350,1690],[440,1020,2240]];
+      const talkers=[];
+      function voice(o){ const sc=o.fem?1.17:1, out=room(o.pan,o.far?.8:.35), lp=filt('lowpass',o.far?1500:2700); lp.connect(out);
+        const env=gain(0,lp), src=ctx.createOscillator(); src.type='sawtooth'; src.frequency.value=o.f0;
+        const fs=[0,1,2].map(i=>{ const b=filt('bandpass',VOW[0][i]*sc,[7,10,12][i]); src.connect(b); b.connect(gain([1,.55,.22][i],env)); return b; });
+        // breath and consonants
+        const ns=ctx.createBufferSource(); ns.buffer=WHITE; ns.loop=true; const cb=filt('bandpass',4200,1.2), cg=gain(0,env); ns.connect(cb); cb.connect(cg);
+        src.start(); ns.start(0,R(0,2));
+        const v={o,sc,env,src,fs,cg,laughing:false}; talkers.push(v); return v; }
+      function syl(v,t,dur,f0,amp,vow){ const w=VOW[vow];
+        v.fs.forEach((b,i)=>b.frequency.setTargetAtTime(w[i]*v.sc*R(.94,1.06),t,.018));
+        v.src.frequency.setTargetAtTime(f0,t,.03);
+        v.env.gain.setTargetAtTime(amp,t+.01,.014); v.env.gain.setTargetAtTime(amp*.08,t+dur*.72,.022);
+        if(Math.random()<.35){ v.cg.gain.setTargetAtTime(amp*R(.4,.9),t-.03,.006); v.cg.gain.setTargetAtTime(0,t,.012); } }
+      function phrase(v){ if(v.laughing){ later(()=>phrase(v),900); return; }
+        let t=ctx.currentTime+.06; const n=RI(3,13), amp=v.o.amp*R(1.3,1.7), f0=v.o.f0*R(.95,1.06), q=Math.random()<.2;
+        for(let i=0;i<n;i++){ const d=R(.09,.21), k=i/n, stress=Math.random()<.25?1.12:1;
+          const f=f0*(1.08-.22*k)*stress*(q&&i>n-3?1.25:1)*R(.97,1.03);
+          syl(v,t,d,f,amp*(1-.25*k)*(stress>1?1.2:1),RI(0,VOW.length-1)); t+=d+R(.02,.07); if(Math.random()<.12) t+=R(.12,.3); }
+        v.env.gain.setTargetAtTime(0,t,.03);
+        later(()=>phrase(v),(t-ctx.currentTime+(Math.random()<.3?R(1.5,4):R(.25,1.1)))*1000); }
+      // a laugh: a run of breathy "ha"s, higher and falling
+      function laugh(v){ v.laughing=true; let t=ctx.currentTime+.08; const n=RI(4,7), amp=v.o.amp*R(1.1,1.5), f0=v.o.f0*R(1.25,1.45);
+        for(let i=0;i<n;i++){ const d=R(.08,.12); v.cg.gain.setTargetAtTime(amp*.5,t-.02,.008); v.cg.gain.setTargetAtTime(0,t+.01,.015);
+          syl(v,t,d,f0*(1-.04*i),amp*(1-.11*i),0); t+=d+R(.06,.1); }
+        v.env.gain.setTargetAtTime(0,t,.04); later(()=>{ v.laughing=false; },(t-ctx.currentTime)*1000+200); }
+      [ {f0:118,fem:0,pan:-.35,amp:.11}, {f0:205,fem:1,pan:-.15,amp:.1},
+        {f0:212,fem:1,pan:.45,amp:.09}, {f0:126,fem:0,pan:.3,amp:.08},
+        {f0:104,fem:0,pan:-.75,amp:.07,far:1}, {f0:190,fem:1,pan:.8,amp:.065,far:1}, {f0:225,fem:1,pan:-.55,amp:.06,far:1}, {f0:132,fem:0,pan:.6,amp:.06,far:1} ].forEach(voice);
+      const giggle=()=>{ laugh(pick(talkers)); if(Math.random()<.35) later(()=>laugh(pick(talkers)),R(150,500)); later(giggle,R(7,18)*1000); };
+
+      // cutlery: a fork or knife tapping and scraping a plate, close by, in little bursts like someone eating
+      const fork=()=>{ const p=room(R(-.6,.6),.25); let t=ctx.currentTime+.05; const n=RI(1,4);
+        for(let i=0;i<n;i++){ const a=R(.03,.07);
+          burst(p,t,.03,'bandpass',R(3500,6000),6,a*.9);
+          [R(4100,4600),R(6900,7600),R(9200,10400)].forEach((f,j)=>ring(p,t,f,a*[.45,.25,.12][j],R(.06,.16)));
+          if(Math.random()<.25) burst(p,t+.03,R(.12,.25),'bandpass',R(2500,4000),3,a*.18,.04);
+          t+=R(.18,.6); }
+        later(fork,R(.8,3.2)*1000); };
+      // a plate set down on the table
+      const plate=()=>{ const p=room(R(-.7,.7),.45), t=ctx.currentTime+.05, a=R(.03,.06);
+        burst(p,t,.05,'lowpass',500,0,a*1.4); [R(820,950),R(1500,1700),R(2350,2600),R(3400,3700)].forEach((f,j)=>ring(p,t,f,a*.35/(j+1),R(.18,.35)));
+        later(plate,R(9,22)*1000); };
+      // glasses touching now and then, sometimes a whole table toasting
+      const clinkAt=(p,t,v)=>[1,1.47,2.09,2.76].forEach((m,j)=>ring(p,t,R(2350,2650)*m,v/(j+1),R(.6,1)/(j*.4+1)));
+      const clink=()=>{ const toast=Math.random()<.18, n=toast?RI(3,6):Math.random()<.4?2:1, p=room(R(-.7,.7),.5);
+        for(let k=0;k<n;k++) clinkAt(p,ctx.currentTime+.05+k*R(.07,.16),R(.01,.026));
+        if(toast) later(()=>{ laugh(pick(talkers)); later(()=>laugh(pick(talkers)),R(100,300)); },R(400,900));
+        later(clink,R(3,8)*1000); };
+      // wine poured into a glass: the note rises as it fills
+      const pour=()=>{ const p=room(R(-.5,.5),.3), t=ctx.currentTime+.05, d=R(2,3.2), a=R(.04,.07);
+        const x=burst(p,t,d+.3,'bandpass',420,9,a,.15); x.b.frequency.setValueAtTime(420,t); x.b.frequency.exponentialRampToValueAtTime(R(1300,1700),t+d);
+        x.g.gain.setValueAtTime(a,t+d-.2); x.g.gain.exponentialRampToValueAtTime(.00005,t+d+.3);
+        const lfo=ctx.createOscillator(), lg=gain(a*.5); lfo.frequency.value=R(9,14); lfo.connect(lg); lg.connect(x.g.gain); lfo.start(t); lfo.stop(t+d+.3);
+        later(pour,R(28,55)*1000); };
+      // the bar making espresso martinis: a cocktail shaker, ice rattling
+      const shake=()=>{ const p=room(R(.5,.85),.7), t0=ctx.currentTime+.05, n=RI(14,22), per=R(.15,.19);
+        for(let i=0;i<n;i++){ const t=t0+i*per, a=R(.018,.03)*(i<2||i>n-3?.6:1);
+          burst(p,t,.09,'bandpass',R(2600,3600),2,a,.012);
+          for(let k=0;k<3;k++) ring(p,t+R(0,.06),R(3000,5200),a*.25,R(.02,.05)); }
+        later(shake,R(35,70)*1000); };
+      // the very rare cork, usually followed by laughing
+      const cork=()=>{ const p=room(R(-.6,.6),.6), t=ctx.currentTime+.05, o=ctx.createOscillator(), g=ctx.createGain();
+        o.frequency.setValueAtTime(380,t); o.frequency.exponentialRampToValueAtTime(90,t+.07); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.09,t+.003); g.gain.exponentialRampToValueAtTime(.0002,t+.12);
+        o.connect(g); g.connect(p); o.start(t); o.stop(t+.15); burst(p,t,.06,'highpass',1800,0,.03);
+        later(()=>{ laugh(pick(talkers)); later(()=>laugh(pick(talkers)),R(120,400)); later(()=>clink(),1200); },R(500,900));
+        later(cork,R(70,140)*1000); };
+
       // a soft guitar strum now and then, plucked strings (Karplus-Strong) rendered once per chord
       const chords=[[110,164.8,220,277.2,329.6],[123.5,185,246.9,293.7,370],[98,146.8,196,246.9,293.7],[82.4,123.5,164.8,207.7,246.9]].map(fr=>{
         const sr=ctx.sampleRate, len=Math.floor(sr*4), b=ctx.createBuffer(1,len,sr), out=b.getChannelData(0);
         fr.forEach((f,si)=>{ const N=Math.floor(sr/f), buf=new Float32Array(N); for(let i=0;i<N;i++) buf[i]=Math.random()*2-1; const off=Math.floor(si*sr*.028); let j=0;
           for(let i=off;i<len;i++){ const a=buf[j%N], c=buf[(j+1)%N]; buf[j%N]=(a+c)*.4985; out[i]+=a*.12; j++; } });
         return b; });
-      let ci=0; const gtrOut=ctx.createGain(); gtrOut.gain.value=.5; const gl=ctx.createBiquadFilter(); gl.type='lowpass'; gl.frequency.value=2200; gtrOut.connect(gl); gl.connect(master);
-      const strum=()=>{ const s=ctx.createBufferSource(); s.buffer=chords[ci++%chords.length]; s.connect(gtrOut); s.start(); later(strum,R(9,20)*1000); };
-      btn._start=()=>{ wave(); gust(); later(gull,R(4,9)*1000); voices.forEach(talk); later(clink,1500); later(strum,R(3,7)*1000); };
+      let ci=0; const gtrOut=gain(.42), gl=filt('lowpass',2200); gtrOut.connect(gl); gl.connect(master);
+      const strum=()=>{ const s=ctx.createBufferSource(); s.buffer=chords[ci++%chords.length]; s.connect(gtrOut); s.start(); later(strum,R(10,22)*1000); };
+      btn._start=()=>{ wave(); gust(); later(gull,R(4,9)*1000); later(bird,R(2,6)*1000);
+        talkers.forEach((v,i)=>later(()=>phrase(v),R(0,1500)+i*120)); later(giggle,R(4,9)*1000);
+        later(fork,800); later(plate,R(4,9)*1000); later(clink,2200); later(pour,R(12,25)*1000); later(shake,R(15,30)*1000); later(cork,R(45,90)*1000);
+        later(strum,R(3,7)*1000); };
     }
 
-    // scroll blend: all outdoors at the top, all dining room once the dinner section is in view
+    // scroll blend: all outdoors at the top, all dining room (and not a breath of outdoors) once the dinner section is in view
     const dining=document.getElementById('dining');
     function mix(){ if(!ctx) return; const top=dining?dining.getBoundingClientRect().top+window.scrollY:document.body.scrollHeight;
-      const end=Math.max(1,top-window.innerHeight*.35), k=Math.min(1,Math.max(0,window.scrollY/end)), t=ctx.currentTime;
-      outBus.gain.setTargetAtTime(Math.cos(k*Math.PI/2)*.9,t,.25); inBus.gain.setTargetAtTime(Math.sin(k*Math.PI/2)*1.3,t,.25); }
+      const end=Math.max(1,top-window.innerHeight*.45), k=Math.min(1,Math.max(0,window.scrollY/end)), t=ctx.currentTime;
+      const o=k>=.98?0:Math.cos(k*Math.PI/2)**1.5*.9;
+      outBus.gain.setTargetAtTime(o,t,.25); inBus.gain.setTargetAtTime(Math.sin(k*Math.PI/2)*2,t,.25); }
     let tk=false; window.addEventListener('scroll',()=>{ if(on&&!tk){ tk=true; requestAnimationFrame(()=>{ tk=false; mix(); }); } },{passive:true});
 
     function set(v){ on=v; btn.classList.toggle('on',v); btn.classList.remove('ask'); btn.setAttribute('aria-pressed',v);
