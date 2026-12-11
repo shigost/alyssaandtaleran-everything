@@ -459,7 +459,7 @@ main{position:relative;background:var(--paper)}
 .room .waiter .wth{animation:wThigh 1.1s linear infinite}
 .room .waiter .wth .wsh{animation:wKnee 1.1s linear infinite}
 .room .waiter .wl2,.room .waiter .wl2 .wsh{animation-delay:-.55s}
-.room .waiter .warm{animation:wArm 1.1s ease-in-out infinite}
+.room .waiter .warm{animation:wArm 1.1s ease-in-out infinite -.55s}
 @keyframes wThigh{0%{transform:rotate(-20deg)}50%{transform:rotate(16deg)}100%{transform:rotate(-20deg)}}
 @keyframes wKnee{0%{transform:rotate(2deg)}20%{transform:rotate(6deg)}45%{transform:rotate(12deg)}65%{transform:rotate(48deg)}85%{transform:rotate(18deg)}100%{transform:rotate(2deg)}}
 @keyframes wArm{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
@@ -2328,7 +2328,7 @@ const SITE = {
         const arm='M2 -103 C8 -99 14 -95 17.4 -91 C19.6 -100 21.4 -110 22.6 -122 L26.2 -121.6 C25.8 -110 24 -96 21 -86.6 C19.8 -84.8 17.6 -85 16.4 -86.4 C12 -90 7 -94 2.4 -97 Z';
         P(arm,{fill:'#F7F9FA'}); Wn(B,'M2 -103 C8 -99 14 -95 17.4 -91 L16.4 -86.4 C12 -90 7 -94 2.4 -97 Z','#A9C0C6',.45); Pk(B,arm);
         P('M22.4 -122 C21.8 -124.6 23.4 -126.4 25.4 -126.2 C27.4 -126 27.8 -124 26.8 -121.6 Z',{fill:SK}); Pk(B,'M22.4 -122 C21.8 -124.6 23.4 -126.4 25.4 -126.2 C27.4 -126 27.8 -124 26.8 -121.6');
-        leg('wl2','#121418'); leg('wl1','#3A424D');  // the far leg in shadow, the near leg lit, so it always reads as the one in front
+        leg('wl1','#121418'); leg('wl2','#3A424D');  // the far leg in shadow, the near leg lit, so it always reads as the one in front
         // the jacket in profile: a flat back, the chest forward, the hem over the seat, buttons down the front edge
         const jk='M-5.8 -104.8 C-8 -98 -8.4 -88 -7.6 -80 C-8.2 -72 -8.8 -66 -8.4 -60.2 C-2.4 -58.6 3.4 -59.4 7.8 -61.6 C8.2 -68 7.8 -74 7 -80 C9.4 -87 9.8 -96 6.6 -103.4 C2.4 -106.4 -2.4 -106.8 -5.8 -104.8 Z';
         P(jk,{fill:'#FBFCFC'}); Wn(B,jk,'#E8EFF0',.7); Wn(B,'M-5.8 -104.8 C-8 -98 -8.4 -88 -7.6 -80 C-8.2 -72 -8.8 -66 -8.4 -60.2 L-4.4 -59.4 C-4.8 -70 -4.6 -86 -3 -105.6 Z','#9DB6BD',.45);
