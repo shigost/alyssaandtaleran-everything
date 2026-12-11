@@ -140,6 +140,14 @@ ol,ul{padding:0;list-style:none}
 .replay{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:#0C3338;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(8,60,64,.14)}
 .replay svg{width:20px;height:20px}
 [data-draft] .replay{display:grid}
+/* ambient sound: off until a guest turns it on */
+.sound{position:fixed;right:12px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:30;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:#0C3338;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(8,60,64,.14)}
+.sound svg{width:20px;height:20px}.sound .w{opacity:0;transition:opacity .4s}.sound .x{transition:opacity .4s}
+.sound.on .w{opacity:1}.sound.on .x{opacity:0}.sound.on{color:#0A8A84}
+.sound .tip{position:absolute;right:52px;top:50%;transform:translate(6px,-50%);white-space:nowrap;font-family:'La Belle Aurore',cursive;font-size:1.15rem;color:#0C3338;background:rgba(255,255,255,.9);padding:2px 10px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+.sound.ask .tip{opacity:1;transform:translate(0,-50%)}
+.sound.ask{animation:sPulse 1.6s ease-in-out 2}
+@keyframes sPulse{50%{box-shadow:0 0 0 7px rgba(129,216,208,.35),0 4px 12px rgba(8,60,64,.14)}}
 .scene .bird{animation:fly 18s linear infinite both;transform-box:fill-box;transform-origin:center}
 @keyframes fly{0%{transform:translate(0,0) scale(1.2);opacity:0}6%{opacity:.85}70%{opacity:.7}100%{transform:translate(var(--dx),var(--dy)) scale(.14);opacity:0}}
 .flora{--fw:min(40vw,310px,52vh);position:absolute;bottom:0;width:var(--fw);z-index:-1;pointer-events:none}
@@ -674,6 +682,11 @@ footer .sig .hand svg{position:absolute;left:8%;right:0;bottom:-.05em;width:96%;
 
 <button class="replay" id="replay" type="button" aria-label="Reopen the invitation" title="Reopen the invitation">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+</button>
+
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Turn on ambient sound" title="Ambient sound">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  <span class="tip">sound on?</span>
 </button>
 
 <main>
@@ -1764,7 +1777,7 @@ const SITE = {
   let seen=false; try{ seen = localStorage.getItem('invite-opened')==='1'; }catch(e){}
   const skip = reduce;   // the invitation opens on every visit (reduced motion skips straight to it)
   let started=false; const timers=[];
-  function finish(){ stage.classList.add('open','flipped','rise','out','done'); try{localStorage.setItem('invite-opened','1');}catch(e){} showCue();
+  function finish(){ stage.classList.add('open','flipped','rise','out','done'); if(window.soundAsk) window.soundAsk(); try{localStorage.setItem('invite-opened','1');}catch(e){} showCue();
     timers.push(setTimeout(()=>stage.classList.add('r1'),450)); timers.push(setTimeout(()=>stage.classList.add('r2'),1500));
     if(!reduce) timers.push(setTimeout(showOff,1600)); }
   // once it's out, the card does a playful turn to show off its back, pauses there a beat, and comes round to the front again
@@ -2422,6 +2435,90 @@ const SITE = {
       f.addEventListener('click',tap); f.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tap(); } }); });
   })();
 })();
+
+  /* ---- Ambient sound, opt in only: the sea, a breeze and the odd gull up top, blending into a soft dining room
+          (murmur, clinking glasses, a guitar now and then) as you scroll down to dinner. Everything is made live with
+          Web Audio, so there are no sound files to download and nothing plays until a guest taps the speaker. ---- */
+  (function(){
+    const btn=document.getElementById('sound'); if(!btn) return;
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC){ btn.remove(); return; }
+    let ctx=null, master, outBus, inBus, on=false, timers=[], asked=false;
+    const R=(a,b)=>a+Math.random()*(b-a);
+    const later=(f,ms)=>{ const t=setTimeout(()=>{ timers=timers.filter(x=>x!==t); if(on) f(); },ms); timers.push(t); };
+    function noise(sec,kind){ const n=Math.floor(ctx.sampleRate*sec), b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0);
+      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,last=0;
+      for(let i=0;i<n;i++){ const w=Math.random()*2-1;
+        if(kind==='brown'){ last=(last+.02*w)/1.02; d[i]=last*3.5; }
+        else { b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016834; d[i]=(b0+b1+b2+b3+b4+b5+w*.5362)*.11; } }
+      // fade the loop seam
+      const f=Math.floor(ctx.sampleRate*.05); for(let i=0;i<f;i++){ const k=i/f; d[i]*=k; d[n-1-i]*=k; }
+      return b; }
+    function loop(buf,dest,filt){ const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.loopStart=R(0,.5); let node=s;
+      (filt||[]).forEach(f=>{ const q=ctx.createBiquadFilter(); q.type=f[0]; q.frequency.value=f[1]; if(f[2]) q.Q.value=f[2]; node.connect(q); node=q; });
+      const g=ctx.createGain(); g.gain.value=0; node.connect(g); g.connect(dest); s.start(0,R(0,3)); return g; }
+    function pan(dest,x){ if(!ctx.createStereoPanner) return dest; const p=ctx.createStereoPanner(); p.pan.value=x; p.connect(dest); return p; }
+
+    function build(){
+      ctx=new AC(); master=ctx.createGain(); master.gain.value=0;
+      const comp=ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+      outBus=ctx.createGain(); inBus=ctx.createGain(); outBus.connect(master); inBus.connect(master);
+      const pink=noise(6,'pink'), brown=noise(6,'brown');
+      // the sea: low rolling swell plus the wash of each wave
+      const sea=loop(brown,outBus,[['lowpass',420]]), wash=loop(pink,pan(outBus,-.2),[['bandpass',1600,.6]]);
+      const wave=()=>{ const t=ctx.currentTime, up=R(2.4,3.6), dn=R(4,6), pk=R(.5,.85);
+        sea.gain.cancelScheduledValues(t); sea.gain.setValueAtTime(sea.gain.value,t); sea.gain.linearRampToValueAtTime(pk,t+up); sea.gain.linearRampToValueAtTime(.18,t+up+dn);
+        wash.gain.cancelScheduledValues(t); wash.gain.setValueAtTime(wash.gain.value,t); wash.gain.linearRampToValueAtTime(.015,t+up*.8); wash.gain.linearRampToValueAtTime(pk*.13,t+up+.4); wash.gain.linearRampToValueAtTime(.008,t+up+dn);
+        later(wave,(up+dn-R(.3,1.2))*1000); };
+      // a breeze that comes and goes
+      const air=loop(pink,pan(outBus,.3),[['bandpass',700,.4],['lowpass',2400]]);
+      const gust=()=>{ const t=ctx.currentTime, d=R(4,9); air.gain.setValueAtTime(air.gain.value,t); air.gain.linearRampToValueAtTime(R(.03,.09),t+d); later(gust,d*1000); };
+      // the odd gull, far off
+      const gull=()=>{ const t0=ctx.currentTime+.05, p=pan(outBus,R(-.8,.8)), bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700; bp.Q.value=1.2; bp.connect(p);
+        const n=Math.floor(R(2,4)), base=R(1250,1550);
+        for(let i=0;i<n;i++){ const t=t0+i*R(.28,.4), o=ctx.createOscillator(), g=ctx.createGain(), d=R(.18,.3); o.type='triangle';
+          o.frequency.setValueAtTime(base*.8,t); o.frequency.linearRampToValueAtTime(base*1.25,t+d*.35); o.frequency.linearRampToValueAtTime(base*.7,t+d);
+          g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.022,t+.03); g.gain.exponentialRampToValueAtTime(.0005,t+d); o.connect(g); g.connect(bp); o.start(t); o.stop(t+d+.05); }
+        later(gull,R(14,30)*1000); };
+      // the dining room: a few voices of murmur, each wandering in pitch and loudness like talk across the room
+      const mur=ctx.createGain(); mur.gain.value=1; const ml=ctx.createBiquadFilter(); ml.type='lowpass'; ml.frequency.value=1500; mur.connect(ml); ml.connect(inBus);
+      const voices=[0,1,2,3,4].map(i=>{ const s=ctx.createBufferSource(); s.buffer=pink; s.loop=true; const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=R(300,900); f.Q.value=R(2.5,4);
+        const g=ctx.createGain(); g.gain.value=0; s.connect(f); f.connect(g); g.connect(pan(mur,R(-.7,.7))); s.start(0,R(0,5)); return {f,g}; });
+      const talk=v=>{ const t=ctx.currentTime, d=R(.12,.3); v.g.gain.setTargetAtTime(Math.random()<.25?.02:R(.12,.32),t,d*.5); v.f.frequency.setTargetAtTime(R(280,950),t,d); later(()=>talk(v),d*1000); };
+      const room=loop(pink,inBus,[['lowpass',600]]); room.gain.value=.12;
+      // glasses touching now and then
+      const clink=()=>{ const n=Math.random()<.4?2:1, p=pan(inBus,R(-.7,.7));
+        for(let k=0;k<n;k++){ const t=ctx.currentTime+.05+k*R(.09,.16), v=R(.012,.03);
+          [1,1.47,2.09,2.76].forEach((m,j)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=R(2350,2550)*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v/(j+1),t+.004); g.gain.exponentialRampToValueAtTime(.00008,t+R(.5,.9)/(j*.4+1)); o.connect(g); g.connect(p); o.start(t); o.stop(t+1); }); }
+        later(clink,R(2.5,7)*1000); };
+      // a soft guitar strum now and then, plucked strings (Karplus-Strong) rendered once per chord
+      const chords=[[110,164.8,220,277.2,329.6],[123.5,185,246.9,293.7,370],[98,146.8,196,246.9,293.7],[82.4,123.5,164.8,207.7,246.9]].map(fr=>{
+        const sr=ctx.sampleRate, len=Math.floor(sr*4), b=ctx.createBuffer(1,len,sr), out=b.getChannelData(0);
+        fr.forEach((f,si)=>{ const N=Math.floor(sr/f), buf=new Float32Array(N); for(let i=0;i<N;i++) buf[i]=Math.random()*2-1; const off=Math.floor(si*sr*.028); let j=0;
+          for(let i=off;i<len;i++){ const a=buf[j%N], c=buf[(j+1)%N]; buf[j%N]=(a+c)*.4985; out[i]+=a*.12; j++; } });
+        return b; });
+      let ci=0; const gtrOut=ctx.createGain(); gtrOut.gain.value=.5; const gl=ctx.createBiquadFilter(); gl.type='lowpass'; gl.frequency.value=2200; gtrOut.connect(gl); gl.connect(master);
+      const strum=()=>{ const s=ctx.createBufferSource(); s.buffer=chords[ci++%chords.length]; s.connect(gtrOut); s.start(); later(strum,R(9,20)*1000); };
+      btn._start=()=>{ wave(); gust(); later(gull,R(4,9)*1000); voices.forEach(talk); later(clink,1500); later(strum,R(3,7)*1000); };
+    }
+
+    // scroll blend: all outdoors at the top, all dining room once the dinner section is in view
+    const dining=document.getElementById('dining');
+    function mix(){ if(!ctx) return; const top=dining?dining.getBoundingClientRect().top+window.scrollY:document.body.scrollHeight;
+      const end=Math.max(1,top-window.innerHeight*.35), k=Math.min(1,Math.max(0,window.scrollY/end)), t=ctx.currentTime;
+      outBus.gain.setTargetAtTime(Math.cos(k*Math.PI/2)*.9,t,.25); inBus.gain.setTargetAtTime(Math.sin(k*Math.PI/2)*1.3,t,.25); }
+    let tk=false; window.addEventListener('scroll',()=>{ if(on&&!tk){ tk=true; requestAnimationFrame(()=>{ tk=false; mix(); }); } },{passive:true});
+
+    function set(v){ on=v; btn.classList.toggle('on',v); btn.classList.remove('ask'); btn.setAttribute('aria-pressed',v);
+      btn.setAttribute('aria-label',v?'Turn off ambient sound':'Turn on ambient sound');
+      if(v){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+        if(!ctx) build(); ctx.resume(); mix(); btn._start();
+        master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(.65,ctx.currentTime,.6); }
+      else { timers.forEach(clearTimeout); timers=[]; if(ctx){ master.gain.setTargetAtTime(0,ctx.currentTime,.25); const c=ctx; setTimeout(()=>{ if(!on) c.suspend(); },900); } } }
+    btn.addEventListener('click',()=>set(!on));
+    document.addEventListener('visibilitychange',()=>{ if(!ctx||!on) return; if(document.hidden) ctx.suspend(); else ctx.resume(); });
+    // after the invitation comes out, offer sound once, softly
+    window.soundAsk=()=>{ if(asked||on) return; asked=true; setTimeout(()=>{ if(on) return; btn.classList.add('ask'); setTimeout(()=>btn.classList.remove('ask'),5200); },2400); };
+  })();
 </script>
 </body>
 </html>
