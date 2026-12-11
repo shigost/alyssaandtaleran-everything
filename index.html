@@ -531,6 +531,7 @@ footer .big{font-family:var(--display);font-style:italic;font-size:clamp(2.6rem,
 footer .big b{font-weight:400;color:#fff;padding:0 .1em}
 footer p{margin-top:.75rem}
 footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:center;color:#0C3338}
+footer .credits{margin-top:1.6rem;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;opacity:.45}footer .credits a{color:inherit;text-decoration:none}
 footer .sig small{display:block;font-family:Jost,sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;opacity:.6;margin:0;padding-left:.22em}
 footer .sig .hand{display:inline-block;position:relative;font-family:'La Belle Aurore',cursive;font-size:clamp(1.3rem,3.6vw,1.6rem);clip-path:inset(-30% 100% -30% -10%);line-height:1;transform:rotate(-4deg);transform-origin:center;margin-top:.1rem;padding:0 .3em .25em .3em;opacity:.88}
 footer .sig .hand.on{animation:sigWrite 2.4s cubic-bezier(.45,.1,.35,1) .2s forwards}
@@ -804,6 +805,7 @@ footer .sig .hand svg{position:absolute;left:8%;right:0;bottom:-.05em;width:96%;
   <div class="big">See you there</div>
   <p>Waldorf Astoria Monarch Beach, December 19th, 2026</p>
   <p class="sig"><small>site made by</small><span class="hand">Alyssa Stills<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14C40 9 92 6 140 8 C168 9 188 11 198 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span></p>
+  <p class="credits"><a href="audio/CREDITS.md">sound credits</a></p>
 </footer>
 
 <script>
@@ -2512,8 +2514,8 @@ const SITE = {
 })();
 
   /* ---- Ambient sound, opt in only: real recordings, fetched only once a guest taps the speaker. The sea (with the odd gull) up top,
-          blending as you scroll into a real restaurant room recording by the dinner section, with a glass clink and a soft guitar
-          strum now and then. Recordings and their licences are listed in audio/CREDITS.md. ---- */
+          blending as you scroll into a real restaurant room recording and soft bossa nova by the dinner section, with a glass
+          clink now and then. Recordings and their licences are listed in audio/CREDITS.md. ---- */
   (function(){
     const btn=document.getElementById('sound'); if(!btn) return;
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC){ btn.remove(); return; }
@@ -2538,6 +2540,8 @@ const SITE = {
         const s=ctx.createBufferSource(); s.buffer=b; s.loop=true; const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=380; s.connect(f); f.connect(gain(.35,outBus)); s.start(); });
       // a real dining room: people talking, cutlery, glasses
       bed('audio/dining-room.m4a',inBus,.85);
+      // soft bossa nova from the room's speakers, under the chatter: a little muffled, like music across a dining room
+      { const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5200; lp.connect(inBus); bed('audio/dinner-music.m4a',lp,.42); }
       // the odd gull, far off
       const gull=()=>{ const t0=ctx.currentTime+.05, bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700; bp.Q.value=1.2; bp.connect(pan(outBus,R(-.8,.8)));
         const n=Math.floor(R(2,4)), base=R(1250,1550);
@@ -2550,15 +2554,7 @@ const SITE = {
         for(let k=0;k<n;k++){ const t=ctx.currentTime+.05+k*R(.09,.16), v=R(.008,.02);
           [1,1.47,2.09,2.76].forEach((m,j)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=R(2350,2550)*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v/(j+1),t+.004); g.gain.exponentialRampToValueAtTime(.00008,t+R(.5,.9)/(j*.4+1)); o.connect(g); g.connect(p); o.start(t); o.stop(t+1); }); }
         later(clink,R(6,14)*1000); };
-      // a soft guitar strum now and then, plucked strings (Karplus-Strong) rendered once per chord
-      const chords=[[110,164.8,220,277.2,329.6],[123.5,185,246.9,293.7,370],[98,146.8,196,246.9,293.7],[82.4,123.5,164.8,207.7,246.9]].map(fr=>{
-        const sr=ctx.sampleRate, len=Math.floor(sr*4), b=ctx.createBuffer(1,len,sr), out=b.getChannelData(0);
-        fr.forEach((f,si)=>{ const N=Math.floor(sr/f), buf=new Float32Array(N); for(let i=0;i<N;i++) buf[i]=Math.random()*2-1; const off=Math.floor(si*sr*.028); let j=0;
-          for(let i=off;i<len;i++){ const a=buf[j%N], c=buf[(j+1)%N]; buf[j%N]=(a+c)*.4985; out[i]+=a*.12; j++; } });
-        return b; });
-      let ci=0; const gtrOut=gain(.4), gl=ctx.createBiquadFilter(); gl.type='lowpass'; gl.frequency.value=2200; gtrOut.connect(gl); gl.connect(master);
-      const strum=()=>{ const s=ctx.createBufferSource(); s.buffer=chords[ci++%chords.length]; s.connect(gtrOut); s.start(); later(strum,R(12,24)*1000); };
-      btn._start=()=>{ later(gull,R(5,10)*1000); later(clink,R(3,6)*1000); later(strum,R(4,8)*1000); };
+      btn._start=()=>{ later(gull,R(5,10)*1000); later(clink,R(3,6)*1000); };
     }
 
     // scroll blend: all outdoors at the top, all dining room (and nothing from outside) once the dinner section is in view

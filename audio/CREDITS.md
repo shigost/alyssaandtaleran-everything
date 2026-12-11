@@ -12,4 +12,10 @@ They are fetched only when a guest turns the sound on.
 Copies were taken from the trimmed Ogg files published at github.com/72F-Studio/rediom-ambient, whose CREDITS.md
 gives the sources and licences above.
 
-The gull calls, glass clinks and guitar strums are synthesized live in the browser.
+The gull calls and glass clinks are synthesized live in the browser.
+
+## Music
+
+- `dinner-music.m4a`: "Casa Bossa Nova" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0,
+  https://creativecommons.org/licenses/by/4.0/ (changes: trimmed to 3 minutes, loudness normalised, fades added at the ends so it loops
+  softly, re-encoded). Copy taken from the v1 release of github.com/besquare0522/moobooth-music.
