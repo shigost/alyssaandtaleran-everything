@@ -1753,7 +1753,18 @@ const SITE = {
   const skip = reduce;   // the invitation opens on every visit (reduced motion skips straight to it)
   let started=false; const timers=[];
   function finish(){ stage.classList.add('open','flipped','rise','out','done'); try{localStorage.setItem('invite-opened','1');}catch(e){} showCue();
-    timers.push(setTimeout(()=>stage.classList.add('r1'),450)); timers.push(setTimeout(()=>stage.classList.add('r2'),1500)); }
+    timers.push(setTimeout(()=>stage.classList.add('r1'),450)); timers.push(setTimeout(()=>stage.classList.add('r2'),1500));
+    if(!reduce) timers.push(setTimeout(showOff,1600)); }
+  // once it's out, the card does a playful turn to show off its back, pauses there a beat, and comes round to the front again
+  let showRaf=0;
+  function showOff(){ if(drag||stage.classList.contains('spinning')) return; const t0=performance.now(), E=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    stage.classList.add('spinning','showing');
+    const step=now=>{ if(!stage.classList.contains('showing')) return; const t=(now-t0)/1000; let v;
+      if(t<1.15) v=180*E(t/1.15); else if(t<2.15) v=180+Math.sin((t-1.15)/1*Math.PI)*6; else if(t<3.3) v=180+180*E((t-2.15)/1.15); else v=360;
+      spin=v; stage.style.setProperty('--spin',v.toFixed(1)); relight();
+      if(v>=360){ spin=0; stage.style.setProperty('--spin',0); relight(); stage.classList.remove('showing'); requestAnimationFrame(()=>stage.classList.remove('spinning')); return; }
+      showRaf=requestAnimationFrame(step); };
+    showRaf=requestAnimationFrame(step); }
   function play(){
     if(started) return; started=true;
     stage.classList.add('open');                                        // flap lifts
@@ -1788,7 +1799,7 @@ const SITE = {
     cue.classList.remove('on','gone');
     stage.classList.add('instant'); stage.classList.remove('open','flipped','rise','out','done','r1','r2','flipside');
     stage.style.setProperty('--tx',0); stage.style.setProperty('--ty',0);
-    spin=0; stage.style.setProperty('--spin',0); stage.classList.remove('spinning','settling');
+    cancelAnimationFrame(showRaf); spin=0; stage.style.setProperty('--spin',0); stage.classList.remove('spinning','settling','showing');
     void stage.offsetWidth; started=false;
     setEspin(0); requestAnimationFrame(()=>requestAnimationFrame(()=>{ stage.classList.remove('instant'); armHint(); }));
   });
@@ -1836,6 +1847,7 @@ const SITE = {
   window.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return;
     const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if(!drag.on){ if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)) return;
+      if(stage.classList.contains('showing')){ cancelAnimationFrame(showRaf); stage.classList.remove('showing'); drag.s=spin; }
       drag.on=true; stage.classList.remove('settling'); stage.classList.add('spinning'); try{stage.setPointerCapture(drag.id);}catch(_){}
       stage.style.setProperty('--tx',0); stage.style.setProperty('--ty',0); }
     const now=performance.now(); drag.v=(e.clientX-drag.lx)/Math.max(1,now-drag.lt); drag.lx=e.clientX; drag.lt=now;
