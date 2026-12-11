@@ -128,18 +128,22 @@ ol,ul{padding:0;list-style:none}
 [data-draft] .replay{display:grid}
 .scene .bird{animation:fly 18s linear infinite both;transform-box:fill-box;transform-origin:center}
 @keyframes fly{0%{transform:translate(0,0) scale(1.2);opacity:0}6%{opacity:.85}70%{opacity:.7}100%{transform:translate(var(--dx),var(--dy)) scale(.14);opacity:0}}
-.flora{position:absolute;bottom:0;width:min(40vw,310px,52vh);z-index:-1;pointer-events:none}
+.flora{--fw:min(40vw,310px,52vh);position:absolute;bottom:0;width:var(--fw);z-index:-1;pointer-events:none}
 .flora.l{left:0}
 .flora.r{right:0;transform:scaleX(-1)}
 .flora svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 100%;animation:sway 12s ease-in-out infinite alternate}
 .flora.r svg{animation-duration:14s;animation-delay:-5s}
-.flora,.palms{transform-origin:0 100%}
+.flora{transform-origin:0 100%;padding-bottom:calc(var(--fw) * .24)}
+.flora.r{transform-origin:50% 100%}
 .palms{transform-origin:0 0}
+.palms.r{transform-origin:50% 0}
+.flora .pot{position:absolute;left:-7%;bottom:0;width:60%;aspect-ratio:160/92;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 92"><g stroke="%231F4347" stroke-opacity=".8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"> <path d="M16 21.5 L145 20.5 L133.5 79.5 L27 80.2Z" fill="%23FDFBF7"/> <path d="M98 21 L145 20.5 L133.5 79.5 L92 80Z" fill="%23E9E3D9" stroke="none" opacity=".8"/> <path d="M118 22 L144 21 L133 79 L112 79.6Z" fill="%23DCD4C7" stroke="none" opacity=".6"/> <path d="M16 21.5 L145 20.5 L133.5 79.5 L27 80.2Z" fill="none"/> <path d="M3.5 9.6 Q80 7.4 157 8.8 L156.4 21.2 Q80 19.6 4.2 22Z" fill="%23FDFBF7"/> <path d="M110 8.4 L157 8.8 L156.4 21.2 L108 20.4Z" fill="%23E9E3D9" stroke="none" opacity=".8"/> <path d="M3.5 9.6 Q80 7.4 157 8.8 L156.4 21.2 Q80 19.6 4.2 22Z M5 14.8 Q80 13 155.6 14.2" fill="none"/> <path d="M38 33 Q80 32 122 32.6 L116 66.4 Q80 67.2 44 66.8Z" fill="none" stroke-opacity=".45" stroke-width="1"/> <path d="M66 49.5 q7 -7 14 0 q7 7 14 0" fill="none" stroke="%2381D8D0" stroke-opacity="1" stroke-width="1.6"/> <path d="M22 80 Q80 78.6 139 79.6 L138 90 Q80 89 22.6 90.6Z" fill="%23FDFBF7"/> <path d="M104 79.4 L139 79.6 L138 90 L102 89.6Z" fill="%23E9E3D9" stroke="none" opacity=".8"/> <path d="M22 80 Q80 78.6 139 79.6 L138 90 Q80 89 22.6 90.6Z" fill="none"/> </g></svg>') no-repeat center/100% 100%;pointer-events:none}
+.flora .pot::after{content:'';position:absolute;left:4%;right:2%;bottom:-6%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,90,60,.22),transparent);z-index:-1}
 .flora.x,.palms.x{opacity:.98}
-.flora.flankfl{width:min(44vw,400px,58vh);bottom:-1vh;visibility:hidden;transform-origin:50% 100%}
+.flora.flankfl{--fw:min(44vw,420px,60vh);visibility:hidden;transform-origin:50% 100%}
 .flora.flankfl.r{right:0}
-.flora.x.l{left:15vw;width:min(30vw,240px,40vh)}
-.flora.x.r{right:15vw;width:min(30vw,240px,40vh)}
+.flora.x.l{left:15vw;--fw:min(30vw,240px,40vh)}
+.flora.x.r{right:15vw;--fw:min(30vw,240px,40vh)}
 .palms.x{--pw:min(24vw,260px,36vh)}
 .palms.x.l{left:17vw}
 .palms.x.r{right:17vw}
@@ -552,10 +556,10 @@ footer .sig .hand svg{position:absolute;left:8%;right:0;bottom:-.05em;width:96%;
     <g id="birds" fill="none" stroke="#1F4347" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></g>
   </svg>
 
-  <div class="flora l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
-  <div class="flora r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
-  <div class="flora flankfl l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
-  <div class="flora flankfl r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg></div>
+  <div class="flora l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
+  <div class="flora r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
+  <div class="flora flankfl l" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
+  <div class="flora flankfl r" aria-hidden="true"><svg viewBox="0 0 300 240"><g class="k" fill="#fff" stroke="#1F4347" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"></g><g class="w" filter="url(#wash-s)"></g><g class="p" filter="url(#wash-xs)"></g></svg><i class="pot"></i></div>
 
   <div class="stage" id="stage">
     <div class="env-part env-back" aria-hidden="true"></div>
@@ -2216,9 +2220,9 @@ const SITE = {
       if(mid) mid.setAttribute('transform',T(sm,800,300)); if(trees) trees.setAttribute('transform',T(sm,800,300));
       if(front) front.setAttribute('transform',T(sb,800,420));
       // the plants nearest us grow as we step back, and more fronds and blooms come into the edges of the frame
-      const fg=1+.12*e;
+      const fg=1+.22*e;
       [...flora,...palms].forEach(f=>{ if(f.x) f.el.style.visibility=e>.01?'visible':'hidden'; });
-      flora.forEach(f=>{ if(f.side){ f.el.style.visibility=e>.02?'visible':'hidden'; const dx=((1-e)*105+12*e)*(f.r?1:-1); f.el.style.transform='translateX('+dx.toFixed(1)+'%) scale('+(1+.08*e).toFixed(3)+')'+(f.r?' scaleX(-1)':''); return; }
+      flora.forEach(f=>{ if(f.side){ f.el.style.visibility=e>.02?'visible':'hidden'; const ee=Math.min(1,e*1.5), dx=((1-ee)*105+30*ee)*(f.r?1:-1); f.el.style.transform='translateX('+dx.toFixed(1)+'%) scale('+(.95+.8*ee).toFixed(3)+')'+(f.r?' scaleX(-1)':''); return; }
         f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); });
       palms.forEach(f=>{ if(!f.x) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
     const flora=[], palms=[];
