@@ -372,6 +372,7 @@ main{position:relative;background:var(--paper)}
 .room-sec{padding-bottom:0}
 .room{grid-column:1/-1;position:relative;width:100vw;margin:0 0 0 calc(50% - 50vw);aspect-ratio:1600/640;min-height:300px;overflow:hidden;background:#fff}
 .room svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.room-sec > header{position:static}
 .room-sec + .rule{margin-top:clamp(3.5rem,9vw,6.5rem)}
 .sec .after{margin-top:1.75rem}
 @media (min-width:880px){
@@ -433,17 +434,15 @@ main{position:relative;background:var(--paper)}
 .photos.ex .photo.big:nth-child(2){--ar:.909;aspect-ratio:300/330}
 .photos.ex .photo.big:nth-child(3){--ar:2.22;aspect-ratio:500/225}
 .photos.ex .photo.big .drive{animation:drive 6.5s linear infinite}
-.photo .waiter{display:none}
-.photo.big .waiter{display:inline}
-.photo.big .waiter .wmove{animation:wWalk 15s linear infinite}
-@keyframes wWalk{from{transform:translateX(-190px)}to{transform:translateX(480px)}}
-.photo.big .waiter .wbob{animation:wBob .55s ease-in-out infinite alternate}
+.room .waiter .wmove{animation:wWalk 30s linear infinite}
+@keyframes wWalk{from{transform:translateX(-90px)}to{transform:translateX(800px)}}
+.room .waiter .wbob{animation:wBob .55s ease-in-out infinite alternate}
 @keyframes wBob{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
 .waiter .wl1,.waiter .wl2,.waiter .warm{transform-box:view-box}
 .waiter .wl1{transform-origin:-4px -62px}.waiter .wl2{transform-origin:4px -62px}.waiter .warm{transform-origin:-12px -102px}
-.photo.big .waiter .wl1{animation:wLeg .55s ease-in-out infinite alternate}
-.photo.big .waiter .wl2{animation:wLeg .55s ease-in-out infinite alternate-reverse}
-.photo.big .waiter .warm{animation:wLeg .55s ease-in-out infinite alternate-reverse}
+.room .waiter .wl1{animation:wLeg .55s ease-in-out infinite alternate}
+.room .waiter .wl2{animation:wLeg .55s ease-in-out infinite alternate-reverse}
+.room .waiter .warm{animation:wLeg .55s ease-in-out infinite alternate-reverse}
 @keyframes wLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
 @keyframes drive{from{transform:translateX(-340px)}to{transform:translateX(330px)}}
 .portrait .wag{transform-box:view-box;transform-origin:189px 303px;animation:wag .45s ease-in-out infinite alternate}
@@ -2081,31 +2080,6 @@ const SITE = {
           pth(S.B,box); S.W2.appendChild(el('path',{d:'M24 372H52L48 410H24Z',fill:'#E7E2DA',opacity:.7})); pth(S.K,box+'M-6 372H54',{'stroke-width':.9,'stroke-opacity':.75});
         })();
       })();
-      // a waiter in a little chef's hat strolls across the roof deck behind the two of us with a tray of espresso martinis (only while the picture is open)
-      (function(){ const W=el('g',{class:'waiter nobake',transform:'translate(0 338)'}), M=el('g',{class:'wmove'}), B=el('g',{class:'wbob'}); W.appendChild(M); M.appendChild(B);
-        const ink={fill:'none',stroke:'#1F4347','stroke-width':.9,'stroke-opacity':.8,'stroke-linecap':'round','stroke-linejoin':'round'}, P=(d,a)=>{ const n=el('path',Object.assign({d},a)); B.appendChild(n); return n; };
-        B.appendChild(el('ellipse',{cx:0,cy:0,rx:16,ry:3,fill:'#E9C1A6',opacity:.45}));
-        const leg=(x,cls)=>{ const g=el('g',{class:cls}); g.appendChild(el('path',{d:'M'+x+' -62 L'+(x-1)+' -3',stroke:'#23272D','stroke-width':8.5,'stroke-linecap':'round',fill:'none'})); g.appendChild(el('path',{d:'M'+(x-5)+' -1 h11 q1 -4 -3 -5 h-6 z',fill:'#15171B'})); B.appendChild(g); };
-        leg(-4,'wl1'); leg(4,'wl2');
-        // the far arm swings at his side
-        const back=el('g',{class:'warm'}); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#FFFFFF','stroke-width':7,'stroke-linecap':'round',fill:'none'})); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#1F4347','stroke-width':.8,'stroke-opacity':.5,fill:'none'})); back.appendChild(el('circle',{cx:-15.4,cy:-69,r:3.2,fill:'#E2AE8A'})); B.appendChild(back);
-        const jk='M-15 -62 C-17 -80 -16 -98 -11 -106 L11 -106 C16 -98 17 -80 15 -62 Z'; P(jk,{fill:'#FFFFFF'}); P('M-15 -62 C-17 -80 -16 -98 -11 -106 L11 -106 C16 -98 17 -80 15 -62 Z M0 -106 L3 -62 M-4 -100 l4 6 l4 -6',ink);
-        [[-4,-92],[-4,-82],[-4,-72],[6,-92],[6,-82],[6,-72]].forEach(q=>B.appendChild(el('circle',{cx:q[0],cy:q[1],r:.9,fill:'#1F4347',opacity:.7})));
-        P('M-4 -106 C-3 -110 3 -110 4 -106 L3 -102 L-3 -102 Z',{fill:'#E2AE8A'});
-        B.appendChild(el('ellipse',{cx:0,cy:-116,rx:8.4,ry:9.6,fill:'#E9B48F'})); P('M-8 -116 C-9 -124 -3 -127 3 -125 C1 -122 -3 -121 -5 -117 Z',{fill:'#3A2A22'});
-        P('M-8.6 -116 C-8.6 -122 -4 -126 0.4 -126 C5 -126 8.6 -122 8.4 -116 C8.4 -110 5 -106.4 0 -106.4 C-5 -106.4 -8.6 -110 -8.6 -116 Z',ink);
-        P('M3.4 -117 h.2 M5.4 -113 q-1.6 1.2 -3.2 .4',{fill:'none',stroke:'#1F4347','stroke-width':1,'stroke-linecap':'round'});
-        // the little toque
-        const hat='M-7 -124.6 C-13 -127 -12.4 -137 -6 -136 C-5 -142 4 -142.6 5.6 -136.4 C12 -137.4 13.4 -127.4 7 -124.6 Z'; P(hat,{fill:'#FFFFFF'}); P('M-7.4 -125 H7.4 V-121.4 H-7.4 Z',{fill:'#FFFFFF'}); P(hat+'M-7.4 -125 H7.4 V-121.4 H-7.4 Z M-1 -132 q1 -3 2 0',ink);
-        // the near arm raised, tray balanced on his palm, three espresso martinis
-        P('M11 -102 L22 -90 L25 -108',{fill:'none',stroke:'#FFFFFF','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'}); P('M11 -102 L22 -90 L25 -108',Object.assign({},ink,{'stroke-opacity':.5}));
-        B.appendChild(el('circle',{cx:25,cy:-110,r:3.2,fill:'#E2AE8A'}));
-        P('M3 -112.6 C3 -110.4 47 -110.4 47 -112.6 C47 -114.4 3 -114.4 3 -112.6 Z',{fill:'#DDE2E6'}); P('M3 -112.6 C3 -110.4 47 -110.4 47 -112.6 C47 -114.4 3 -114.4 3 -112.6 Z',Object.assign({},ink,{'stroke-width':.7}));
-        [12,25,38].forEach(x=>{ const bowl='M'+(x-6.4)+' -127 L'+x+' -120 L'+(x+6.4)+' -127 Z';
-          P('M'+(x-5.4)+' -126 L'+x+' -120.4 L'+(x+5.4)+' -126 Z',{fill:'#5B3A29',opacity:.95}); P('M'+(x-5.6)+' -126.2 L'+(x+5.6)+' -126.2 L'+(x+4.4)+' -124.8 L'+(x-4.4)+' -124.8 Z',{fill:'#E9D5B7'});
-          P(bowl+'M'+x+' -120 V-114 M'+(x-3.4)+' -113.6 h6.8',Object.assign({},ink,{'stroke-width':.7}));
-          [-1.8,0,1.8].forEach(o=>B.appendChild(el('ellipse',{cx:x+o,cy:-126.6,rx:.8,ry:.5,fill:'#3A2418'}))); });
-        const front=svg.querySelector('.wpFront'); if(front) svg.insertBefore(W,front); else svg.appendChild(W); })();
       S.W2.appendChild(el('ellipse',{cx:122,cy:384,rx:48,ry:6,fill:'#E9C1A6',opacity:.4}));
       const G=el('g',{transform:'translate(112 386) scale(.62)',class:'nobake'}); svg.appendChild(G); drawCouple(G);
       // now and then she reaches across to his chest, her ring catches the light, and she lets her hand fall back to her side
@@ -2314,6 +2288,31 @@ const SITE = {
       pth(rK,s,{'stroke-width':1,'stroke-opacity':.65});
       // color goes down plain, with a watercolor-textured copy over it, so the room still reads if a browser skips a large filter
       [oW,rW].forEach(g=>{ const t=g.cloneNode(true); t.setAttribute('opacity','.45'); g.removeAttribute('filter'); g.parentNode.insertBefore(t,g.nextSibling); });
+      // a waiter in a little chef's hat strolls along the room in front of the table with a tray of espresso martinis
+      (function(){ const W=el('g',{class:'waiter nobake',transform:'translate(0 634) scale(2.2)'}), M=el('g',{class:'wmove'}), B=el('g',{class:'wbob'}); W.appendChild(M); M.appendChild(B);
+        const ink={fill:'none',stroke:'#1F4347','stroke-width':.9,'stroke-opacity':.8,'stroke-linecap':'round','stroke-linejoin':'round'}, P=(d,a)=>{ const n=el('path',Object.assign({d},a)); B.appendChild(n); return n; };
+        B.appendChild(el('ellipse',{cx:0,cy:0,rx:16,ry:3,fill:'#E9C1A6',opacity:.45}));
+        const leg=(x,cls)=>{ const g=el('g',{class:cls}); g.appendChild(el('path',{d:'M'+x+' -62 L'+(x-1)+' -3',stroke:'#23272D','stroke-width':8.5,'stroke-linecap':'round',fill:'none'})); g.appendChild(el('path',{d:'M'+(x-5)+' -1 h11 q1 -4 -3 -5 h-6 z',fill:'#15171B'})); B.appendChild(g); };
+        leg(-4,'wl1'); leg(4,'wl2');
+        // the far arm swings at his side
+        const back=el('g',{class:'warm'}); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#FFFFFF','stroke-width':7,'stroke-linecap':'round',fill:'none'})); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#1F4347','stroke-width':.8,'stroke-opacity':.5,fill:'none'})); back.appendChild(el('circle',{cx:-15.4,cy:-69,r:3.2,fill:'#E2AE8A'})); B.appendChild(back);
+        const jk='M-15 -62 C-17 -80 -16 -98 -11 -106 L11 -106 C16 -98 17 -80 15 -62 Z'; P(jk,{fill:'#FFFFFF'}); P('M-15 -62 C-17 -80 -16 -98 -11 -106 L11 -106 C16 -98 17 -80 15 -62 Z M0 -106 L3 -62 M-4 -100 l4 6 l4 -6',ink);
+        [[-4,-92],[-4,-82],[-4,-72],[6,-92],[6,-82],[6,-72]].forEach(q=>B.appendChild(el('circle',{cx:q[0],cy:q[1],r:.9,fill:'#1F4347',opacity:.7})));
+        P('M-4 -106 C-3 -110 3 -110 4 -106 L3 -102 L-3 -102 Z',{fill:'#E2AE8A'});
+        B.appendChild(el('ellipse',{cx:0,cy:-116,rx:8.4,ry:9.6,fill:'#E9B48F'})); P('M-8 -116 C-9 -124 -3 -127 3 -125 C1 -122 -3 -121 -5 -117 Z',{fill:'#3A2A22'});
+        P('M-8.6 -116 C-8.6 -122 -4 -126 0.4 -126 C5 -126 8.6 -122 8.4 -116 C8.4 -110 5 -106.4 0 -106.4 C-5 -106.4 -8.6 -110 -8.6 -116 Z',ink);
+        P('M3.4 -117 h.2 M5.4 -113 q-1.6 1.2 -3.2 .4',{fill:'none',stroke:'#1F4347','stroke-width':1,'stroke-linecap':'round'});
+        // the little toque
+        const hat='M-7 -124.6 C-13 -127 -12.4 -137 -6 -136 C-5 -142 4 -142.6 5.6 -136.4 C12 -137.4 13.4 -127.4 7 -124.6 Z'; P(hat,{fill:'#FFFFFF'}); P('M-7.4 -125 H7.4 V-121.4 H-7.4 Z',{fill:'#FFFFFF'}); P(hat+'M-7.4 -125 H7.4 V-121.4 H-7.4 Z M-1 -132 q1 -3 2 0',ink);
+        // the near arm raised, tray balanced on his palm, three espresso martinis
+        P('M11 -102 L22 -90 L25 -108',{fill:'none',stroke:'#FFFFFF','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'}); P('M11 -102 L22 -90 L25 -108',Object.assign({},ink,{'stroke-opacity':.5}));
+        B.appendChild(el('circle',{cx:25,cy:-110,r:3.2,fill:'#E2AE8A'}));
+        P('M3 -112.6 C3 -110.4 47 -110.4 47 -112.6 C47 -114.4 3 -114.4 3 -112.6 Z',{fill:'#DDE2E6'}); P('M3 -112.6 C3 -110.4 47 -110.4 47 -112.6 C47 -114.4 3 -114.4 3 -112.6 Z',Object.assign({},ink,{'stroke-width':.7}));
+        [12,25,38].forEach(x=>{ const bowl='M'+(x-6.4)+' -127 L'+x+' -120 L'+(x+6.4)+' -127 Z';
+          P('M'+(x-5.4)+' -126 L'+x+' -120.4 L'+(x+5.4)+' -126 Z',{fill:'#5B3A29',opacity:.95}); P('M'+(x-5.6)+' -126.2 L'+(x+5.6)+' -126.2 L'+(x+4.4)+' -124.8 L'+(x-4.4)+' -124.8 Z',{fill:'#E9D5B7'});
+          P(bowl+'M'+x+' -120 V-114 M'+(x-3.4)+' -113.6 h6.8',Object.assign({},ink,{'stroke-width':.7}));
+          [-1.8,0,1.8].forEach(o=>B.appendChild(el('ellipse',{cx:x+o,cy:-126.6,rx:.8,ry:.5,fill:'#3A2418'}))); });
+        svg.appendChild(W); })();
     })(document.querySelector('.room svg'));
 
     // the same safety net for the three pictures: a faint plain copy of each wash layer under the textured one
