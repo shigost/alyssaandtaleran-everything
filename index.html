@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A celebration | Waldorf Astoria Monarch Beach, Dana Point, December 19, 2026</title>
+<title>A celebration | Waldorf Astoria Monarch Beach, Dana Point, December 19th, 2026</title>
 <meta name="color-scheme" content="light only">
 <meta name="robots" content="noindex">
-<meta name="description" content="A private celebration at Waldorf Astoria Monarch Beach, Dana Point, California on Saturday, December 19, 2026. Cocktail hour and dinner by the sea.">
+<meta name="description" content="A private celebration at Waldorf Astoria Monarch Beach, Dana Point, California on Saturday, December 19th, 2026. Cocktail hour and dinner by the sea.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&family=Allura&family=Pinyon+Script&family=Imperial+Script&display=swap" rel="stylesheet">
@@ -542,7 +542,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
             <path d="M70 3.2 L74.8 8 L70 12.8 L65.2 8 Z" fill="url(#foilG)" stroke="none"/><path d="M59 8 h.1 M81 8 h.1" stroke-width="2.2"/></g></svg>
           <p class="inv-place">The Clemente Room<br>Waldorf Astoria<br>Monarch Beach, Dana Point</p>
           <p class="inv-caps" id="heroYear">Two thousand twenty-six</p>
-          <p class="inv-note" id="heroDate">Saturday, December 19, 2026</p>
+          <p class="inv-note" id="heroDate">Saturday, December 19th, 2026</p>
       </div></div>
       <div class="side back" aria-hidden="true"></div>
     </div>
@@ -568,7 +568,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
       <dl>
         <div>
           <dt>When</dt>
-          <dd class="big" id="glanceDate">Saturday, December 19, 2026</dd>
+          <dd class="big" id="glanceDate">Saturday, December 19th, 2026</dd>
           <dd class="small">Cocktail hour at 4:00pm, followed by dinner.</dd>
         </div>
         <div>
@@ -611,7 +611,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
     <section class="sec" id="weekend">
       <header>
         <h2>The evening</h2>
-        <p class="lede">Saturday, December 19, in the Clemente Room at Waldorf Astoria, Dana Point.</p>
+        <p class="lede">Saturday, December 19th, in the Clemente Room at Waldorf Astoria, Dana Point.</p>
       </header>
       <ol class="timeline body">
         <li>
@@ -637,7 +637,7 @@ footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;font-family:va
 
 <footer>
   <div class="big">See you there</div>
-  <p>Waldorf Astoria Monarch Beach, Dana Point, California, December 19, 2026</p>
+  <p>Waldorf Astoria Monarch Beach, Dana Point, California, December 19th, 2026</p>
   <p class="sig">Made by Alyssa Stills</p>
 </footer>
 
@@ -658,9 +658,11 @@ const SITE = {
   if (SITE.dateISO){
     const d = new Date(SITE.dateISO);
     const long = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'});
-    document.getElementById('heroDate').textContent = long;
+    const ord = n=>n+((n%100>10&&n%100<14)?'th':['th','st','nd','rd'][n%10]||'th');
+    const long2 = long.replace(/ (\d{1,2}),/,(m,n)=>' '+ord(+n)+',');
+    document.getElementById('heroDate').textContent = long2;
     document.getElementById('heroYear').style.display = 'none';
-    document.getElementById('glanceDate').textContent = long;
+    document.getElementById('glanceDate').textContent = long2;
   }
 
 
