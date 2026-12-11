@@ -1266,56 +1266,80 @@ const SITE = {
       const topPts=[]; for(let s2=0;s2<=acc;s2+=4){ const q=at(s2); topPts.push([q[0],q[1]-q[2]]); }
       return {d, top, base, topPts}; };
     const curve=(p0,c,p1,n)=>{ const o=[]; for(let i=0;i<=n;i++){ const t=i/n,u=1-t; o.push([u*u*p0[0]+2*u*t*c[0]+t*t*p1[0], u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]]); } return o; };
-    // Drawn far to near so nearer stone really hides what is behind it: the round overlook at lawn level bowing out toward us,
-    // its retaining wall, the pool terrace below with the fountain, then the two curved stairs sweeping down to us on either side.
+    // Drawn far to near so nearer stone really hides what is behind it.
     const ff=$('frontFill'), mkA=a=>{ const g=el('g',a); ff.parentNode.insertBefore(g,ff); return g; };
     const aF=mkA({fill:'#fff'}), aW=mkA({filter:'url(#wash-s)'}), aG=mkA({filter:'url(#wash-xs)'}), aK=mkA({id:'backInk',fill:'none',stroke:'#1F4347','stroke-width':1.1,'stroke-linecap':'round','stroke-linejoin':'round'});
     const STONE='#FFF0E2', SHADE='#E9C1A6', solid=(F,W,d,c,o)=>{ F.appendChild(el('path',{d})); W.appendChild(el('path',{d,fill:c||STONE,opacity:o||.92})); };
-    const UP=292, OV=320, WALL=26;
-    const arc=[]; for(let i=0;i<=40;i++){ const th=Math.PI*i/40; arc.push([800-180*Math.cos(th), UP+(OV-UP)*Math.sin(th)]); }
-    const arcLow=arc.map(q=>[q[0],q[1]+WALL]);
-    // the pool terrace: everything below the upper level, out to both edges
-    const terr='M-60 '+(UP+WALL)+'H1660V420H-60Z'; solid(aF,aW,terr,'#FFF3E8',.95);
-    let pv=''; for(let i=-7;i<=7;i++) pv+=line(800+i*80,UP+WALL+30,800+i*140,420,.4); [360,384,408].forEach(yy=>pv+=line(-60,yy,1660,yy,.4));
-    aK.appendChild(el('path',{d:pv,'stroke-opacity':.12,'stroke-width':.6}));
-    // retaining wall under the whole upper edge, bowing out under the overlook
-    const wall='M-60 '+UP+'L'+P(arc)+'L1660 '+UP+'V'+(UP+WALL)+'L'+P(arcLow.slice().reverse())+'L-60 '+(UP+WALL)+'Z';
-    solid(aF,aW,wall,'#F6DCC6',.95); aW.appendChild(el('path',{d:'M'+P(arcLow)+'L'+P(arcLow.map(q=>[q[0],q[1]-6]).reverse())+'Z',fill:SHADE,opacity:.45}));
-    aK.appendChild(el('path',{d:'M-60 '+UP+'L'+P(arc)+'L1660 '+UP+'M-60 '+(UP+WALL)+'L'+P(arcLow)+'L1660 '+(UP+WALL),'stroke-opacity':.5,'stroke-width':.8}));
-    // the overlook floor and its balustrade: a solid stone rail with balusters in relief, nothing seen through it
-    const ovFloor='M'+P(arc)+'L'+P([[980,UP-4],[620,UP-4]])+'Z'; solid(aF,aW,ovFloor,'#FFF6EC',.9);
-    const Ba=BAL(arc,15,17,7), Bl=BAL([[-60,UP],[arc[0][0],UP]],13,14,7), Br=BAL([[arc[40][0],UP],[1660,UP]],14,13,7);
-    [Ba,Bl,Br].forEach((B,i)=>{ const pts=i===0?arc:i===1?[[-60,UP],[arc[0][0],UP]]:[[arc[40][0],UP],[1660,UP]];
-      const face='M'+P(pts)+'L'+P(B.topPts.slice().reverse())+'Z'; solid(aF,aW,face,STONE,1);
-      aW.appendChild(el('path',{d:'M'+P(pts)+'L'+P(pts.map(q=>[q[0],q[1]-3]).reverse())+'Z',fill:SHADE,opacity:.4}));
-      aK.appendChild(el('path',{d:B.d+B.top+B.base,'stroke-opacity':.55,'stroke-width':.7})); });
-    // the fountain in the pool terrace, at the foot of the overlook wall
-    const FY=UP+WALL+40;
-    aW.appendChild(el('ellipse',{cx:800,cy:FY,rx:150,ry:17,fill:'#F6DCC6',opacity:.95})); aW.appendChild(el('ellipse',{cx:800,cy:FY,rx:138,ry:13,fill:'#8FD9D2',opacity:.9}));
-    aW.appendChild(el('ellipse',{cx:800,cy:FY-3,rx:120,ry:6,fill:'#D9F2EE',opacity:.7}));
-    aK.appendChild(el('path',{d:'M650 '+FY+'a150 17 0 1 0 300 0a150 17 0 1 0 -300 0M662 '+FY+'a138 13 0 1 0 276 0a138 13 0 1 0 -276 0','stroke-opacity':.5,'stroke-width':.75}));
-    let jets=''; [-90,-45,0,45,90].forEach(dx=>{ const h=dx?14:24; jets+='M'+(800+dx)+' '+(FY-2)+'q'+(dx?dx*.06:-3)+' '+(-h)+' '+(dx?dx*.12:-7)+' '+(-h*.4)+'M'+(800+dx)+' '+(FY-2)+'q'+(dx?dx*.06:3)+' '+(-h)+' '+(dx?dx*.02:7)+' '+(-h*.4); });
-    aK.appendChild(el('path',{d:jets,stroke:'#6FC7C0','stroke-opacity':.85,'stroke-width':.9}));
-    // the two stairs: they leave the upper level beside the overlook, swing out and come down toward us onto the pool terrace
-    [-1,1].forEach(sd=>{ const S=x=>800+sd*(x-800), N=16;
-      const inner=curve([S(612),UP+2],[S(500),UP+44],[S(560),414],N), outer=curve([S(566),UP-1],[S(400),UP+44],[S(450),416],N);
+    // Seen from up on the balcony, looking down: the landing at lawn level where the walk begins, the fountain basin sunk below it
+    // in the middle, and the two stairs leaving our level on each side, swinging out and curving back down to meet at the landing.
+    const UP=292;
+    // the forecourt at lawn level, out to both edges
+    const terr='M-60 '+UP+'H1660V420H-60Z'; solid(aF,aW,terr,'#FFF3E8',.95);
+    let pv=''; for(let i=-7;i<=7;i++) pv+=line(800+i*80,UP+4,800+i*140,420,.4); [330,360,392].forEach(yy=>pv+=line(-60,yy,1660,yy,.4));
+    aK.appendChild(el('path',{d:pv,'stroke-opacity':.1,'stroke-width':.6}));
+    // the round landing where the two stairs meet and the walk runs out across the lawn
+    const LY=22, arc=[]; for(let i=0;i<=40;i++){ const th=Math.PI*i/40; arc.push([800-168*Math.cos(th), UP+LY*Math.sin(th)]); }
+    solid(aF,aW,'M'+P(arc)+'L968 '+(UP-3)+'L632 '+(UP-3)+'Z','#FFF6EC',.95);
+    // the basin, sunk below the landing: its curved back wall facing us, then the water with the fountain in the middle
+    const BW=20, arcLow=arc.map(q=>[q[0],q[1]+BW*Math.sin(Math.PI*(q[0]-632)/336)**.6]);
+    const FY=354;
+    const basin='M'+P(arcLow)+'C1000 '+(FY+6)+' 960 '+(FY+40)+' 800 '+(FY+42)+'C640 '+(FY+40)+' 600 '+(FY+6)+' 632 '+UP+'Z'; solid(aF,aW,basin,'#EED8C4',.95);
+    const face='M'+P(arc)+'L'+P(arcLow.slice().reverse())+'Z'; solid(aF,aW,face,'#F6DCC6',.97);
+    aW.appendChild(el('path',{d:'M'+P(arcLow)+'L'+P(arcLow.map(q=>[q[0],q[1]-5]).reverse())+'Z',fill:SHADE,opacity:.5}));
+    aK.appendChild(el('path',{d:'M'+P(arcLow),'stroke-opacity':.45,'stroke-width':.75}));
+    aW.appendChild(el('ellipse',{cx:800,cy:FY+6,rx:150,ry:22,fill:'#8FD9D2',opacity:.92})); aW.appendChild(el('ellipse',{cx:800,cy:FY+2,rx:118,ry:9,fill:'#D9F2EE',opacity:.6}));
+    aK.appendChild(el('path',{d:'M650 '+(FY+6)+'a150 22 0 1 0 300 0a150 22 0 1 0 -300 0','stroke-opacity':.45,'stroke-width':.75}));
+    // the fountain itself, right in the middle: a two-tier stone fountain spilling into the basin, with jets around it
+    const T=(d,c,o)=>aW.appendChild(el('path',{d,fill:c,opacity:o==null?1:o}));
+    T('M792 '+(FY+10)+'L795 '+(FY-6)+'h10L808 '+(FY+10)+'z','#F6DCC6'); T('M797 '+(FY-12)+'l1 -10h4l1 10z','#F6DCC6');
+    aW.appendChild(el('ellipse',{cx:800,cy:FY-8,rx:30,ry:6,fill:'#FFF0E2'})); aW.appendChild(el('ellipse',{cx:800,cy:FY-9,rx:25,ry:3.6,fill:'#8FD9D2',opacity:.95}));
+    aW.appendChild(el('ellipse',{cx:800,cy:FY-23,rx:12,ry:3,fill:'#FFF0E2'})); aW.appendChild(el('ellipse',{cx:800,cy:FY-23.5,rx:9,ry:1.8,fill:'#8FD9D2',opacity:.95}));
+    aK.appendChild(el('path',{d:'M792 '+(FY+10)+'L795 '+(FY-6)+'M808 '+(FY+10)+'L805 '+(FY-6)+'M797 '+(FY-12)+'l1 -10M803 '+(FY-12)+'l-1 -10'
+      +'M770 '+(FY-8)+'a30 6 0 1 0 60 0a30 6 0 1 0 -60 0M788 '+(FY-23)+'a12 3 0 1 0 24 0a12 3 0 1 0 -24 0','stroke-opacity':.55,'stroke-width':.75}));
+    // water: a plume on top falling into each tier, the tiers spilling over, and a ring of jets in the basin
+    let jets='M800 '+(FY-25)+'v-16M800 '+(FY-40)+'q-6 -3 -9 13M800 '+(FY-40)+'q6 -3 9 13'
+      +'M789 '+(FY-22)+'q-3 2 -4 12M811 '+(FY-22)+'q3 2 4 12M771 '+(FY-7)+'q-4 3 -5 15M829 '+(FY-7)+'q4 3 5 15';
+    [-112,-70,70,112].forEach(dx=>{ jets+='M'+(800+dx)+' '+(FY+10)+'q'+(-dx*.05)+' -18 '+(-dx*.14)+' -6'; });
+    aK.appendChild(el('path',{d:jets,stroke:'#6FC7C0','stroke-opacity':.9,'stroke-width':1}));
+    // a low rail along the landing's curved edge, above the basin wall
+    const Ba=BAL(arc,9,10,5); solid(aF,aW,'M'+P(arc)+'L'+P(Ba.topPts.slice().reverse())+'Z',STONE,1);
+    aK.appendChild(el('path',{d:Ba.d+Ba.top+Ba.base,'stroke-opacity':.5,'stroke-width':.65}));
+    // low rails along the forecourt edge beyond the stairs
+    [[[-60,UP],[588,UP]],[[1012,UP],[1660,UP]]].forEach(pts=>{ const B=BAL(pts,9,9,6); solid(aF,aW,'M'+P(pts)+'L'+P(B.topPts.slice().reverse())+'Z',STONE,1);
+      aK.appendChild(el('path',{d:B.d+B.top+B.base,'stroke-opacity':.45,'stroke-width':.65})); });
+    // the two stairs: they leave our level at the near corners, swing out, and step down and away to the ends of the landing
+    [-1,1].forEach(sd=>{ const S=x=>800+sd*(x-800), N=15;
+      const inner=curve([S(640),UP+5],[S(520),UP+56],[S(655),404],N), outer=curve([S(590),UP+1],[S(420),UP+58],[S(560),408],N);
+      // the stone side wall under the inner edge, dropping down to the basin: low at the landing, deep near us
+      const drop=inner.map((q,i)=>{ const k=i/N, d=BW+k*26; return [q[0]-sd*d*.35,q[1]+d]; });
+      const side='M'+P(inner)+'L'+P(drop.slice().reverse())+'Z';
+      fFill.appendChild(el('path',{d:side})); fWash.appendChild(el('path',{d:side,fill:'#F6DCC6',opacity:.97}));
+      fWash.appendChild(el('path',{d:side,fill:SHADE,opacity:.3}));
       const band='M'+P(inner)+'L'+P(outer.slice().reverse())+'Z';
-      fFill.appendChild(el('path',{d:band})); fWash.appendChild(el('path',{d:band,fill:STONE,opacity:.95}));
-      let st=''; for(let i=1;i<N;i++) st+='M'+f1(inner[i][0])+' '+f1(inner[i][1])+'L'+f1(outer[i][0])+' '+f1(outer[i][1]);
-      fInk.appendChild(el('path',{d:st,fill:'none','stroke-opacity':.38,'stroke-width':.6}));
-      for(let i=0;i<N;i+=2) fWash.appendChild(el('path',{d:'M'+P([inner[i],inner[i+1],outer[i+1],outer[i]])+'Z',fill:SHADE,opacity:.26}));
+      fFill.appendChild(el('path',{d:band})); fWash.appendChild(el('path',{d:band,fill:STONE,opacity:.97}));
+      // each step: a crisp nosing, then the drop to the next tread down, in shadow just beyond it
+      let st=''; for(let i=1;i<N;i++){ st+='M'+f1(inner[i][0])+' '+f1(inner[i][1])+'L'+f1(outer[i][0])+' '+f1(outer[i][1]);
+        const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u], u=.42;
+        fWash.appendChild(el('path',{d:'M'+P([inner[i],outer[i],lerp(outer[i],outer[i-1],u),lerp(inner[i],inner[i-1],u)])+'Z',fill:SHADE,opacity:.42})); }
+      fInk.appendChild(el('path',{d:st,fill:'none','stroke-opacity':.45,'stroke-width':.65}));
+      fInk.appendChild(el('path',{d:'M'+P(drop),fill:'none','stroke-opacity':.35,'stroke-width':.6}));
       // a solid balustrade on each side of the stair, growing as it comes nearer
-      [[outer,15,27],[inner,13,24]].forEach(([pts,h0,h1])=>{ const B=BAL(pts,h0,h1,7);
-        const face='M'+P(pts)+'L'+P(B.topPts.slice().reverse())+'Z'; fFill.appendChild(el('path',{d:face})); fWash.appendChild(el('path',{d:face,fill:STONE,opacity:1}));
+      [[outer,10,20],[inner,9,18]].forEach(([pts,h0,h1])=>{ const B=BAL(pts,h0,h1,6);
+        const fc='M'+P(pts)+'L'+P(B.topPts.slice().reverse())+'Z'; fFill.appendChild(el('path',{d:fc})); fWash.appendChild(el('path',{d:fc,fill:STONE,opacity:1}));
         fWash.appendChild(el('path',{d:'M'+P(pts)+'L'+P(pts.map(q=>[q[0],q[1]-3]).reverse())+'Z',fill:SHADE,opacity:.4}));
         fInk.appendChild(el('path',{d:B.d+B.top+B.base,fill:'none','stroke-opacity':.55,'stroke-width':.7})); });
-      // lanterns at the top and the foot of each stair
-      [[S(566),UP-15,.7],[S(612),UP-13,.65],[S(450),416-27,1.1],[S(560),414-24,1]].forEach(q=>{ const [px,py,k]=q;
+      // lanterns down at the landing and up at the top of each stair, by us
+      [[S(590),UP-10,.5],[S(640),UP-5,.5],[S(560),408-20,1],[S(655),404-18,.95]].forEach(q=>{ const [px,py,k]=q;
         fInk.appendChild(el('path',{d:'M'+f1(px-6*k)+' '+f1(py)+'h'+f1(12*k)+'v'+f1(22*k)+'h'+f1(-12*k)+'z',fill:'#FFF6EC','stroke-opacity':.6,'stroke-width':.8}));
         fGlow.appendChild(el('circle',{cx:f1(px),cy:f1(py-9*k),r:f1(8*k),fill:'#FFD25E',opacity:.5}));
         fInk.appendChild(el('path',{d:'M'+f1(px-4*k)+' '+f1(py)+'v'+f1(-9*k)+'l'+f1(4*k)+' '+f1(-4*k)+'l'+f1(4*k)+' '+f1(4*k)+'v'+f1(9*k)+'z',fill:'#FFF6D8','stroke-opacity':.6,'stroke-width':.7}));
         fInk.appendChild(el('path',{class:'flame',d:'M'+f1(px-1.4*k)+' '+f1(py-3*k)+'c'+f1(-.6*k)+' '+f1(-2*k)+' '+f1(1.4*k)+' '+f1(-3*k)+' '+f1(1.4*k)+' '+f1(-5*k)+'c'+f1(.6*k)+' '+f1(1.6*k)+' '+f1(1.4*k)+' '+f1(3*k)+' 0 '+f1(5*k)+'z',fill:'#FFD25E',stroke:'none'})); });
     });
+    // our own rail in front of us, curving between the tops of the two stairs, with the basin just over it
+    { const pts=curve([655,404],[800,384],[945,404],24), B=BAL(pts,17,17,6), fc='M'+P(pts)+'L'+P(B.topPts.slice().reverse())+'Z';
+      fFill.appendChild(el('path',{d:fc})); fWash.appendChild(el('path',{d:fc,fill:STONE,opacity:1}));
+      fWash.appendChild(el('path',{d:'M'+P(pts)+'L'+P(pts.map(q=>[q[0],q[1]-3]).reverse())+'Z',fill:SHADE,opacity:.4}));
+      fInk.appendChild(el('path',{d:B.d+B.top+B.base,fill:'none','stroke-opacity':.55,'stroke-width':.7})); }
     // garland with blooms along the overlook's rail
     Ba.topPts.forEach((q,i)=>{ if(i%3) return; const x=q[0], y=q[1]+1+jit(1.2); aG.appendChild(el('ellipse',{cx:f1(x),cy:f1(y),rx:'3.4',ry:'1.5',fill:'#6FD0C8',opacity:'.8',transform:'rotate('+f1(jit(60))+' '+f1(x)+' '+f1(y)+')'}));
       if(rnd()<.22) fBulbs.appendChild(el('circle',{cx:f1(x+jit(4)),cy:f1(y-1),r:'1.6',fill:rnd()<.5?'#F6B6CF':'#fff',stroke:'#1F4347','stroke-width':.25,'stroke-opacity':.4})); });
