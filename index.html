@@ -1528,34 +1528,38 @@ const SITE = {
       const a=deg*Math.PI/180, dx=Math.cos(a), dy=Math.sin(a), C=[ox+dx*len*.5, oy+dy*len*.5-len*.16], E=[ox+dx*len, oy+dy*len+droop];
       const P=t=>[(1-t)*(1-t)*ox+2*(1-t)*t*C[0]+t*t*E[0],(1-t)*(1-t)*oy+2*(1-t)*t*C[1]+t*t*E[1]];
       const T=t=>{const x=2*(1-t)*(C[0]-ox)+2*t*(E[0]-C[0]),y=2*(1-t)*(C[1]-oy)+2*t*(E[1]-C[1]),m=Math.hypot(x,y)||1;return [x/m,y/m];};
-      let d='';
+      let d='', d2='';
       for(let i=1;i<=N;i++){ const t=.14+.86*i/N, p=P(t), tg=T(t), base=Math.atan2(tg[1],tg[0]);
         const L=leaf*Math.pow(Math.sin(Math.PI*Math.min(1,t*.88+.12)),.55)*(1-.25*t), w=.95*(1-.35*t);
         for(const sd of [-1,1]){ const ang=base+sd*(1.05-.4*t), tip=[p[0]+Math.cos(ang)*L, p[1]+Math.sin(ang)*L+L*.42];
           const mx=(p[0]+tip[0])/2, my=(p[1]+tip[1])/2-L*.06;
-          d+='M'+f1(p[0]-tg[0]*w)+' '+f1(p[1]-tg[1]*w)+'Q'+f1(mx-tg[0]*w*.4)+' '+f1(my-tg[1]*w*.4)+' '+f1(tip[0])+' '+f1(tip[1])+'Q'+f1(mx+tg[0]*w*.9)+' '+f1(my+tg[1]*w*.9)+' '+f1(p[0]+tg[0]*w)+' '+f1(p[1]+tg[1]*w)+'Z'; } }
-      return [d,'M'+f1(ox)+' '+f1(oy)+'Q'+f1(C[0])+' '+f1(C[1])+' '+f1(E[0])+' '+f1(E[1])];
+          const dd='M'+f1(p[0]-tg[0]*w)+' '+f1(p[1]-tg[1]*w)+'Q'+f1(mx-tg[0]*w*.4)+' '+f1(my-tg[1]*w*.4)+' '+f1(tip[0])+' '+f1(tip[1])+'Q'+f1(mx+tg[0]*w*.9)+' '+f1(my+tg[1]*w*.9)+' '+f1(p[0]+tg[0]*w)+' '+f1(p[1]+tg[1]*w)+'Z'; if(sd<0) d+=dd; else d2+=dd; } }
+      // the two sides of each frond wind opposite ways, so they go in separate paths (sharing one would punch holes where they overlap)
+      return [d,d2,'M'+f1(ox)+' '+f1(oy)+'Q'+f1(C[0])+' '+f1(C[1])+' '+f1(E[0])+' '+f1(E[1])];
     };
     const ring=G.dataset.ring||'#FBFAF7';
     const tree=(B,K)=>{            // B = foot of the trunk, K = crown
-      let leaves='', spines='';
+      let leaves='', leaves2='', spines='';
       [[-176,21,11],[-152,23,6],[-126,21,2],[-101,19,0],[-79,19,0],[-54,21,2],[-28,23,6],[-4,21,11],[154,15,13],[26,15,13]].forEach(f=>{
-        const r=frondD(K[0],K[1],f[0],f[1],f[2],8,6.6); leaves+=r[0]; spines+=r[1]; });
+        const r=frondD(K[0],K[1],f[0],f[1],f[2],8,6.6); leaves+=r[0]; leaves2+=r[1]; spines+=r[2]; });
       const C=[B[0]+(K[0]>B[0]?4:-4),(B[1]+K[1])/2-7];   // pulls the trunk into a bow: it rises almost straight, then sweeps across
       const P=t=>[(1-t)*(1-t)*B[0]+2*(1-t)*t*C[0]+t*t*K[0],(1-t)*(1-t)*B[1]+2*(1-t)*t*C[1]+t*t*K[1]];
       const T=t=>{const x=2*(1-t)*(C[0]-B[0])+2*t*(K[0]-C[0]),y=2*(1-t)*(C[1]-B[1])+2*t*(K[1]-C[1]),m=Math.hypot(x,y)||1;return [x/m,y/m];};
       const L=[],R=[]; let rings='';
       for(let i=0;i<=14;i++){ const t=i/14,p=P(t),tg=T(t),w=2.5-1.05*t; L.push([p[0]-tg[1]*w,p[1]+tg[0]*w]); R.unshift([p[0]+tg[1]*w,p[1]-tg[0]*w]); }
+      L[0][1]=B[1]; R[R.length-1][1]=B[1];   // a flat foot, standing square on the ground line
       for(let t=.1;t<.93;t+=.1){ const p=P(t),tg=T(t),w=2.6-1.05*t; rings+='M'+f1(p[0]-tg[1]*w)+' '+f1(p[1]+tg[0]*w)+'Q'+f1(p[0]+tg[0]*1.2)+' '+f1(p[1]+tg[1]*1.2)+' '+f1(p[0]+tg[1]*w)+' '+f1(p[1]-tg[0]*w); }
       // the trunk is outlined in bare paper so the two trunks read as one crossing in front of the other
       G.appendChild(el('path',{d:'M'+L.concat(R).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',stroke:ring,'stroke-width':'1.3','paint-order':'stroke'}));
       G.appendChild(el('path',{d:rings,fill:'none',stroke:ring,'stroke-width':'.65'}));
-      G.appendChild(el('path',{d:leaves,stroke:'none'}));
+      G.appendChild(el('path',{d:leaves,stroke:'none'})); G.appendChild(el('path',{d:leaves2,stroke:'none'}));
       G.appendChild(el('path',{d:spines,fill:'none','stroke-width':'.75'}));
       G.appendChild(el('circle',{cx:K[0]-1.4,cy:K[1]+1.6,r:1.3,stroke:'none'})); G.appendChild(el('circle',{cx:K[0]+1.6,cy:K[1]+1.9,r:1.2,stroke:'none'}));
-      G.appendChild(el('path',{fill:'none','stroke-width':'.8',d:'M'+f1(B[0]-7)+' 85.4 C'+f1(B[0]-3)+' 84.7 '+f1(B[0]+3)+' 84.7 '+f1(B[0]+7)+' 85.4'}));
+      G.appendChild(el('path',{fill:'none','stroke-width':'.8',d:'M'+f1(B[0]-7.4)+' '+f1(B[1])+'H'+f1(B[0]+7.4)}));
     };
-    tree([74,84],[48,29]); tree([46,84],[72,29]);
+    tree([74,85.9],[48,29]); tree([46,85.9],[72,29]);   // trunk feet sit right on the ground line
+    // a tiny heart between the trunks, level with the A and the T
+    G.appendChild(el('path',{stroke:'none',d:'M60 66.9 C58.1 65.5 57.7 64.7 57.7 63.8 C57.7 62.9 58.4 62.3 59.1 62.3 C59.5 62.3 59.8 62.5 60 62.9 C60.2 62.5 60.5 62.3 60.9 62.3 C61.6 62.3 62.3 62.9 62.3 63.8 C62.3 64.7 61.9 65.5 60 66.9 Z'}));
     });
   })();
 
