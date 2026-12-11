@@ -2514,12 +2514,12 @@ const SITE = {
 })();
 
   /* ---- Ambient sound, opt in only: real recordings, fetched only once a guest taps the speaker. The sea (with the odd gull) up top,
-          blending as you scroll into a real restaurant room recording and soft bossa nova by the dinner section, with a glass
+          with soft bossa nova all the way down, changing over just before dinner to a quiet real restaurant room recording, with a glass
           clink now and then. Recordings and their licences are listed in audio/CREDITS.md. ---- */
   (function(){
     const btn=document.getElementById('sound'); if(!btn) return;
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC){ btn.remove(); return; }
-    let ctx=null, master, outBus, inBus, on=false, timers=[], asked=false;
+    let ctx=null, master, outBus, inBus, musBus, on=false, timers=[], asked=false;
     const R=(a,b)=>a+Math.random()*(b-a);
     const later=(f,ms)=>{ const t=setTimeout(()=>{ timers=timers.filter(x=>x!==t); if(on) f(); },ms); timers.push(t); };
     const gain=(v,dest)=>{ const g=ctx.createGain(); g.gain.value=v; if(dest) g.connect(dest); return g; };
@@ -2533,15 +2533,15 @@ const SITE = {
 
     function build(){
       ctx=new AC(); master=gain(0); const comp=ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
-      outBus=gain(0,master); inBus=gain(0,master);
+      outBus=gain(0,master); inBus=gain(0,master); musBus=gain(0,master);
       // the sea, recorded (a soft synthesized swell stands in only if the file can't be fetched)
       bed('audio/sea.m4a',outBus,.9,()=>{ const n=Math.floor(ctx.sampleRate*6), b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); let l=0;
         for(let i=0;i<n;i++){ l=(l+.02*(Math.random()*2-1))/1.02; d[i]=l*3.5; }
         const s=ctx.createBufferSource(); s.buffer=b; s.loop=true; const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=380; s.connect(f); f.connect(gain(.35,outBus)); s.start(); });
       // a real dining room: people talking, cutlery, glasses
-      bed('audio/dining-room.m4a',inBus,.85);
+      bed('audio/dining-room.m4a',inBus,.38);
       // soft bossa nova from the room's speakers, under the chatter: a little muffled, like music across a dining room
-      { const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5200; lp.connect(inBus); bed('audio/dinner-music.m4a',lp,.42); }
+      { const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5200; lp.connect(musBus); bed('audio/dinner-music.m4a',lp,1); }
       // the odd gull, far off
       const gull=()=>{ const t0=ctx.currentTime+.05, bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700; bp.Q.value=1.2; bp.connect(pan(outBus,R(-.8,.8)));
         const n=Math.floor(R(2,4)), base=R(1250,1550);
@@ -2560,8 +2560,10 @@ const SITE = {
     // scroll blend: all outdoors at the top, all dining room (and nothing from outside) once the dinner section is in view
     const dining=document.getElementById('dining');
     function mix(){ if(!ctx) return; const top=dining?dining.getBoundingClientRect().top+window.scrollY:document.body.scrollHeight;
-      const end=Math.max(1,top-window.innerHeight*.45), k=Math.min(1,Math.max(0,window.scrollY/end)), t=ctx.currentTime;
-      outBus.gain.setTargetAtTime(k>=.98?0:Math.cos(k*Math.PI/2)**1.5,t,.25); inBus.gain.setTargetAtTime(Math.sin(k*Math.PI/2),t,.25); }
+      // the sea and the music carry on through the milestones; the switch to the dining room happens just before dinner comes into view
+      const vh=window.innerHeight, a=top-vh*1.15, k=Math.min(1,Math.max(0,(window.scrollY-a)/(vh*.7))), t=ctx.currentTime;
+      outBus.gain.setTargetAtTime(k>=.98?0:Math.cos(k*Math.PI/2)**1.5,t,.35); inBus.gain.setTargetAtTime(Math.sin(k*Math.PI/2),t,.35);
+      musBus.gain.setTargetAtTime(.2+.22*k,t,.35); }
     let tk=false; window.addEventListener('scroll',()=>{ if(on&&!tk){ tk=true; requestAnimationFrame(()=>{ tk=false; mix(); }); } },{passive:true});
 
     function set(v){ on=v; btn.classList.toggle('on',v); btn.classList.remove('ask'); btn.setAttribute('aria-pressed',v);
