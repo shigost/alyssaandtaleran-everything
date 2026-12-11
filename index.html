@@ -145,6 +145,12 @@ ol,ul{padding:0;list-style:none}
 /* where the browser can tie an animation straight to scrolling, the big planters glide in without any script (smooth on phones) */
 .sdt .flora.flankfl{visibility:visible;animation:flankL linear both;animation-timeline:scroll(root);animation-range:0px 55svh}
 .sdt .flora.flankfl.r{animation-name:flankR}
+.flora.flankfl{padding-bottom:0;bottom:-5%}.flora.flankfl .pot{display:none}
+/* the first planters only ease forward a little; the big plants coming in from the sides do most of the moving */
+.sdt .flora.l:not(.flankfl){animation:cornerL linear both;animation-timeline:scroll(root);animation-range:0px 70svh}
+.sdt .flora.r:not(.flankfl){animation:cornerR linear both;animation-timeline:scroll(root);animation-range:0px 70svh}
+@keyframes cornerL{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes cornerR{from{transform:scaleX(-1) scale(1)}to{transform:scaleX(-1) scale(1.12)}}
 @keyframes flankL{from{transform:translateX(-105%) scale(.95)}to{transform:translateX(-30%) scale(1.75)}}
 @keyframes flankR{from{transform:translateX(105%) scale(.95) scaleX(-1)}to{transform:translateX(30%) scale(1.75) scaleX(-1)}}
 .flora.x.l{left:15vw;--fw:min(30vw,240px,40vh)}
@@ -1775,13 +1781,13 @@ const SITE = {
     const at=(cx,cy)=>{ const r=hero.getBoundingClientRect(); light((cx-r.left)/r.width,(cy-r.top)/r.height,true); relight(); };
     hero.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') at(e.clientX,e.clientY); },{passive:true});
     hero.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ stage.style.setProperty('--tx',0); stage.style.setProperty('--ty',0); } });
-    const touch=e=>{ const t=e.touches[0]; if(t) at(t.clientX,t.clientY); };
+    // on a phone a finger on the hero is usually scrolling: let it slide the light across the card, but never tilt the card (that made it lurch and snap back)
+    const touch=e=>{ const t=e.touches[0]; if(!t) return; const r=hero.getBoundingClientRect(); setMx(Math.min(1,Math.max(0,(t.clientX-r.left)/r.width))); };
     hero.addEventListener('touchstart',touch,{passive:true});
     hero.addEventListener('touchmove',touch,{passive:true});
-    hero.addEventListener('touchend',()=>{ stage.style.setProperty('--tx',0); stage.style.setProperty('--ty',0); },{passive:true});
     let ticking=false;
     window.addEventListener('scroll',()=>{ if(ticking) return; ticking=true; requestAnimationFrame(()=>{ ticking=false;
-      const h=hero.offsetHeight, pr=window.scrollY/h; if(pr>1.1) return;
+      const h=hero.offsetHeight, pr=window.scrollY/h; if(pr>1.1||window.innerWidth<760) return;   // phones: keep scrolling light work-free
       setMx(.5+.5*Math.sin(pr*7)); }); },{passive:true});   // only the light moves on scroll: tilting the card here pushed half of it behind the page
     // phones that share motion without asking (Android) also catch the light when tilted
     if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission!=='function'){
@@ -2262,7 +2268,7 @@ const SITE = {
       const fg=1+.22*e;
       [...flora,...palms].forEach(f=>{ if(f.x) f.el.style.visibility=e>.01?'visible':'hidden'; });
       flora.forEach(f=>{ if(f.side){ if(sdt) return; f.el.style.visibility=e>.02?'visible':'hidden'; const ee=Math.min(1,e*1.5), dx=((1-ee)*105+30*ee)*(f.r?1:-1); f.el.style.transform='translateX('+dx.toFixed(1)+'%) scale('+(.95+.8*ee).toFixed(3)+')'+(f.r?' scaleX(-1)':''); return; }
-        if(!f.x){ f.el.style.transform=f.r?'scaleX(-1)':''; return; } f.el.style.transform=(f.r?'scaleX(-1) ':'')+'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')'; });
+        if(!f.x){ if(sdt) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+'scale('+(1+.1*e).toFixed(3)+')'; return; } f.el.style.transform=(f.r?'scaleX(-1) ':'')+'translateY('+((1-e)*115).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')'; });
       palms.forEach(f=>{ if(!f.x) return; f.el.style.transform=(f.r?'scaleX(-1) ':'')+(f.x?'translateY('+(-(1-e)*120).toFixed(1)+'%) scale('+(.9+.15*e).toFixed(3)+')':'scale('+fg.toFixed(3)+')'); }); };
     const sdt=!reduce&&window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()'); if(sdt) document.documentElement.classList.add('sdt');
     const flora=[], palms=[];
