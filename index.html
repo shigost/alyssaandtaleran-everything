@@ -176,8 +176,11 @@ html.drawn #top .scene,html.drawn #top .flora,html.drawn #top .palms,html.drawn 
    and the little scene animations pause for the moment a finger is moving the page, so the browser only has to slide one picture */
 @media (max-width:759px){
   .flora.l{transform:none!important}.flora.r{transform:scaleX(-1)!important}
-  .stage:not(.spinning):not(.flipside) .card{transform-style:flat}
-  html.scrolling #top *{animation-play-state:paused!important}
+  .stage.done:not(.spinning):not(.flipside) .card{transform-style:flat;-webkit-transform-style:flat}
+  /* iPhone Safari repaints a whole SVG for every small animation inside it, which shows as glitching while you scroll,
+     so on phones the painted scene holds still; only the clouds (plain layers the phone can slide cheaply) keep drifting */
+  #top .scene *,#top .scene,#top .palms svg,#top .flora svg,#top .sail,#top .sail *{animation:none!important}
+  #top .palms svg,#top .flora svg{will-change:auto}
 }
 .flora.x.l{left:15vw;--fw:min(30vw,240px,40vh)}
 .flora.x.r{right:15vw;--fw:min(30vw,240px,40vh)}
@@ -291,7 +294,7 @@ html.drawn #top .scene,html.drawn #top .flora,html.drawn #top .palms,html.drawn 
 /* The invitation rides in the envelope the way a real one does: turned on its side. It slides out, then turns upright.
    It has a front and a back, and once it settles you can spin it with a sideways drag. */
 .card{position:absolute;inset:0;z-index:1;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;-webkit-user-select:none;user-select:none;
-  transform:rotate(-90deg) scale(.74);transition:transform 1.05s cubic-bezier(.45,0,.3,1)}
+  transform:translateY(0) rotateY(0deg) rotate(-90deg) scale(.74);transition:transform 1.05s cubic-bezier(.45,0,.3,1)}
 .side{position:absolute;inset:0;border-radius:3px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:#FCFBF8;background-image:var(--paper-inv,none);background-size:128px;
   box-shadow:0 1px 0 #74CFC6,0 2px 0 #9ADFD8,0 28px 60px -20px rgba(8,60,64,.34),0 6px 14px -6px rgba(8,60,64,.14)}
 @property --gp{syntax:'<percentage>';inherits:true;initial-value:14%}
@@ -310,6 +313,7 @@ html.drawn #top .scene,html.drawn #top .flora,html.drawn #top .palms,html.drawn 
     linear-gradient(rgba(8,50,55,var(--sh)),rgba(8,50,55,var(--sh)))}
 .side.front{transform:translateZ(calc(var(--t) / 2))}
 .side.back{transform:rotateY(180deg) translateZ(calc(var(--t) / 2))}
+.card.showback .side.front,.card:not(.showback) .side.back{visibility:hidden}
 .edge{position:absolute;background:#81D8D0}
 .edge.l,.edge.r{top:0;height:100%;width:var(--t);transform:rotateY(90deg);background:linear-gradient(90deg,rgba(8,60,62,.18),rgba(255,255,255,.25) 45%,rgba(8,60,62,.12)),repeating-linear-gradient(90deg,#6FCBC2 0 1.5px,#93DED6 1.5px 3px),#81D8D0}
 .edge.r{left:calc(100% - var(--t) / 2)}
@@ -431,7 +435,7 @@ main{position:relative;background:var(--paper)}
 @keyframes pBub{from{transform:translateY(0);opacity:.9}to{transform:translateY(-8px);opacity:0}}
 .portrait:not(.play) *{animation-play-state:paused}
 #top.rest *,#top.rest{animation-play-state:paused!important}
-.stage.scrolled:not(.spinning):not(.flipside) .card{transform-style:flat}
+.stage.done.scrolled:not(.spinning):not(.flipside) .card{transform-style:flat;-webkit-transform-style:flat}
 .photo:first-child{grid-row:span 2;aspect-ratio:3/4;min-height:0}
 /* tap a picture: it opens up wide on its own row and the other two tuck in small beneath it */
 .photo{cursor:zoom-in;-webkit-tap-highlight-color:transparent}
@@ -2428,8 +2432,7 @@ const SITE = {
   (function(){
     const stage=document.getElementById('stage'), h=document.documentElement; let tk=false, sto=0;
     const set=()=>{ tk=false; if(stage) stage.classList.toggle('scrolled',window.scrollY>8); };
-    set(); window.addEventListener('scroll',()=>{ if(window.innerWidth<760){ if(!h.classList.contains('scrolling')) h.classList.add('scrolling'); clearTimeout(sto); sto=setTimeout(()=>h.classList.remove('scrolling'),180); }
-      if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
+    set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
     requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('drawn')));
   })();
 
@@ -2561,6 +2564,16 @@ const SITE = {
     // after the invitation comes out, offer sound once, softly
     window.soundAsk=()=>{ if(asked||on) return; asked=true; setTimeout(()=>{ if(on) return; btn.classList.add('ask'); setTimeout(()=>btn.classList.remove('ask'),5200); },2400); };
   })();
+
+  /* ---- Safari can show the front of the card through the back while it turns, so while the card is moving we check which way
+          it faces each frame and hide the face that is turned away ---- */
+  (function(){ const card=document.getElementById('card'), stage=document.getElementById('stage'); if(!card||!stage) return; let raf=0, idle=0;
+    const face=()=>{ const t=getComputedStyle(card).transform; let back=false; if(t&&t!=='none'){ const m=new DOMMatrix(t); back=m.m33<0; } card.classList.toggle('showback',back); };
+    // (only once the card is out of the envelope: reading the card's position any earlier would spoil the spin it is about to make)
+    const loop=()=>{ const C=stage.classList; if(C.contains('out')) face(); const moving=C.contains('open')&&(!C.contains('done')||/spinning|settling|showing|flipside/.test(stage.className));
+      if(moving) idle=0; else idle++; raf=idle>40?0:requestAnimationFrame(loop); };
+    const kick=()=>{ idle=0; if(!raf) raf=requestAnimationFrame(loop); };
+    new MutationObserver(kick).observe(stage,{attributes:true,attributeFilter:['class','style']}); kick(); })();
 </script>
 </body>
 </html>
