@@ -9,7 +9,7 @@
 <meta name="description" content="A private celebration at Waldorf Astoria Monarch Beach on Saturday, December 19th, 2026. Cocktail hour and dinner by the sea.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&family=Allura&family=Pinyon+Script&family=Imperial+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&family=Allura&family=Pinyon+Script&family=Imperial+Script&family=Herr+Von+Muellerhoff&display=swap" rel="stylesheet">
 <style>
 /* ============ Tokens ============ */
 :root{
@@ -454,7 +454,10 @@ footer .big b{font-weight:400;color:#fff;padding:0 .1em}
 footer p{margin-top:.75rem}
 footer .sig{max-width:62rem;margin:2.4rem auto 0;text-align:right;color:#0C3338}
 footer .sig small{display:block;font-family:Jost,sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;opacity:.6;margin-right:.4rem}
-footer .sig .hand{display:inline-block;position:relative;font-family:'Mrs Saint Delafield',cursive;font-size:clamp(2.1rem,6vw,2.7rem);line-height:1;transform:rotate(-4deg);transform-origin:right center;margin-top:.1rem;padding:0 .3em .25em 0;opacity:.88}
+footer .sig .hand{display:inline-block;position:relative;font-family:'Herr Von Muellerhoff',cursive;font-size:clamp(2.6rem,7.4vw,3.4rem);clip-path:inset(-30% 100% -30% -10%);line-height:1;transform:rotate(-4deg);transform-origin:right center;margin-top:.1rem;padding:0 .3em .25em 0;opacity:.88}
+footer .sig .hand.on{animation:sigWrite 2.4s cubic-bezier(.45,.1,.35,1) .2s forwards}
+@keyframes sigWrite{to{clip-path:inset(-30% -10% -30% -10%)}}
+@media (prefers-reduced-motion:reduce){footer .sig .hand{clip-path:none}}
 footer .sig .hand svg{position:absolute;left:8%;right:0;bottom:-.05em;width:96%;height:.45em;overflow:visible}
 
 /* Draft markers: turn off with SITE.draft = false */
@@ -2257,6 +2260,11 @@ const SITE = {
 
     set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
   })();
+
+  /* ---- the footer signature writes itself on when it comes into view ---- */
+  (function(){ const h=document.querySelector('footer .sig .hand'); if(!h) return;
+    if(!('IntersectionObserver' in window)){ h.classList.add('on'); return; }
+    const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ h.classList.add('on'); io.disconnect(); } },{threshold:.5}); io.observe(h.parentNode); })();
 
   /* ---- Kitty's tail: a soft noodle that waves along its length and flicks at the tip, always growing from her body ---- */
   (function(){ const tail=document.querySelector('.kitty .ktail'); if(!tail) return; const fig=tail.closest('.photo');
