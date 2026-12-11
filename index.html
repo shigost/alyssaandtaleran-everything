@@ -453,7 +453,7 @@ main{position:relative;background:var(--paper)}
 .room .waiter .wbob{animation:wBob .55s ease-in-out infinite alternate}
 @keyframes wBob{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
 .waiter .wl1,.waiter .wl2,.waiter .warm{transform-box:view-box}
-.waiter .warm{transform-origin:-6.4px -100px}
+.waiter .warm{transform-origin:-1.4px -99px}
 /* walk cycle, 1.1s a stride: the thigh swings from the hip, the knee straightens for the heel strike and folds as the leg swings through */
 .waiter .wth,.waiter .wsh{transform-box:view-box}
 .room .waiter .wth{animation:wThigh 1.1s linear infinite}
@@ -2309,38 +2309,41 @@ const SITE = {
       (function(){ const W=el('g',{class:'waiter nobake',transform:'translate(0 634) scale(2.2)'}), M=el('g',{class:'wmove'}), B=el('g',{class:'wbob'}); W.appendChild(M); M.appendChild(B);
         const ink={fill:'none',stroke:'#1F4347','stroke-width':.9,'stroke-opacity':.8,'stroke-linecap':'round','stroke-linejoin':'round'}, P=(d,a)=>{ const n=el('path',Object.assign({d},a)); B.appendChild(n); return n; };
         B.appendChild(el('ellipse',{cx:0,cy:0,rx:16,ry:3,fill:'#E9C1A6',opacity:.45}));
-        // legs with knees: a tapered thigh that swings at the hip, a shin that bends at the knee, and a polished shoe
-        const leg=(x,cls,tone)=>{ const T=el('g',{class:'wth '+cls}), K=el('g',{class:'wsh'}); T.style.transformOrigin=x+'px -62px'; K.style.transformOrigin=x+'px -33px';
-          const tr={fill:tone,stroke:'#1F4347','stroke-width':.6,'stroke-opacity':.55,'stroke-linejoin':'round'};
-          T.appendChild(el('path',Object.assign({d:'M'+(x-5)+' -64 C'+(x-5.4)+' -52 '+(x-4.6)+' -42 '+(x-3.8)+' -32 L'+(x+4)+' -32 C'+(x+4.8)+' -42 '+(x+5.4)+' -54 '+(x+5)+' -64 Z'},tr)));
-          K.appendChild(el('path',Object.assign({d:'M'+(x-3.9)+' -34 C'+(x-3.6)+' -22 '+(x-3.2)+' -12 '+(x-3)+' -4.6 L'+(x+3.2)+' -4.6 C'+(x+3.4)+' -12 '+(x+3.8)+' -22 '+(x+4.1)+' -34 Z'},tr)));
-          K.appendChild(el('path',{d:'M'+(x-3.6)+' -5.2 C'+(x-4)+' -2.6 '+(x-3.6)+' -.2 '+(x-1.6)+' 0 L'+(x+8.6)+' 0 C'+(x+10)+' -.2 '+(x+10)+' -1.8 '+(x+8.4)+' -2.8 C'+(x+6)+' -4 '+(x+4.4)+' -4.6 '+(x+3.4)+' -5.6 Z',fill:'#121417',stroke:'#1F4347','stroke-width':.5,'stroke-opacity':.5}));
-          K.appendChild(el('path',{d:'M'+(x+2)+' -3.6 q3 .2 5.6 1.2',fill:'none',stroke:'#fff','stroke-width':.6,'stroke-opacity':.5}));
-          [T,K].forEach(g=>{ const d=g.firstChild.getAttribute('d'); const n=el('path',{d,fill:'#5A6B78',opacity:.35,filter:'url(#wash-s)',transform:'translate(1.4 0) scale(.8 1)','transform-origin':(x+1)+' 0'}); g.insertBefore(n,g.firstChild.nextSibling); });
-          T.appendChild(K); B.appendChild(T); };
-        leg(-.6,'wl2','#1A1D22'); leg(.8,'wl1','#262A31');  // seen from the side both hips sit together, the far leg just behind the near one
         // painted like the two of us: flat paper-white fills, soft washes of shadow and colour on top, fine ink over everything
         const SK='#C98A66', HR='#2A1E1A', INK={fill:'none',stroke:'#1F4347','stroke-width':.7,'stroke-opacity':.65,'stroke-linecap':'round','stroke-linejoin':'round'};
         const Wn=(g,d,c,o)=>{ const n=el('path',{d,fill:c,opacity:o,filter:'url(#wash-s)'}); g.appendChild(n); return n; };
         const Pk=(g,d,a)=>{ const n=el('path',Object.assign({d},INK,a||{})); g.appendChild(n); return n; };
-        // his far arm (we see his left side as he walks right) is raised behind him, the tray balanced on its palm
-        const arm='M9.6 -104 C14 -100 18 -95 20.4 -91 C22 -100 23 -110 23.4 -122 L27 -121.6 C27 -110 25.6 -96 22.8 -86.6 C21.6 -84.8 19.6 -85.2 18.4 -86.6 C15 -90.6 11.6 -95 8.6 -98.6 Z';
-        P(arm,{fill:'#F7F9FA'}); Wn(B,'M9.6 -104 C14 -100 18 -95 20.4 -91 L18.4 -86.6 C15 -90.6 11.6 -95 8.6 -98.6 Z','#A9C0C6',.4); Pk(B,arm);
-        P('M23 -122 C22.4 -124.6 24 -126.4 26 -126.2 C28 -126 28.4 -124 27.6 -121.6 Z',{fill:SK}); Pk(B,'M23 -122 C22.4 -124.6 24 -126.4 26 -126.2 C28 -126 28.4 -124 27.6 -121.6');
-        // the double-breasted jacket: shadow down the far side and under the arm, a mustard neckerchief, cloth buttons
-        const jk='M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 C-8 -106.8 8 -106.8 12.4 -104.4 C15.6 -100 14.4 -92 12.4 -84 C13.6 -78 14.2 -70 13.4 -62 C5 -60.6 -5 -60.6 -13.4 -62 Z';
-        P(jk,{fill:'#FBFCFC'}); Wn(B,jk,'#E8EFF0',.7); Wn(B,'M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 L-6 -105.6 C-8 -96 -8.4 -80 -6.4 -61.2 Z','#9DB6BD',.45);
-        Wn(B,'M2 -105 L10 -104.6 C9 -96 8 -88 9 -80 L6 -80 Z','#C3D4D8',.35);
-        Pk(B,jk); Pk(B,'M-12.4 -84 C-7 -82.6 7 -82.6 12.4 -84',{'stroke-opacity':.3}); Pk(B,'M0 -105.6 C1.4 -92 2.4 -76 2.6 -61.2',{'stroke-opacity':.45});
-        [[-3.4,-95],[-3,-85],[-2.6,-74],[6.4,-95],[6.8,-85],[7,-74]].forEach(q=>{ B.appendChild(el('circle',{cx:q[0],cy:q[1],r:1,fill:'#F4F1EA',stroke:'#1F4347','stroke-width':.45,'stroke-opacity':.6})); });
-        // his near arm swings in front of him, opposite his near leg
-        const back=el('g',{class:'warm'}); const slv='M-10.4 -99.6 C-10 -103.6 -3.6 -104 -2 -99.6 C-3.6 -91 -4.2 -82 -4.4 -73.6 L-10.6 -74 C-11.4 -84 -11.2 -92 -10.4 -99.6 Z';
-        back.appendChild(el('path',{d:slv,fill:'#F4F7F8'})); Wn(back,slv,'#A9C0C6',.45); Pk(back,slv);
-        back.appendChild(el('path',{d:'M-10.6 -74 C-11.4 -71 -10.6 -67.6 -8 -67 C-5.4 -66.8 -4.4 -69.4 -4.4 -73.6 Z',fill:SK})); Pk(back,'M-10.6 -74 C-11.4 -71 -10.6 -67.6 -8 -67 C-5.4 -66.8 -4.4 -69.4 -4.4 -73.6'); B.appendChild(back);
-        // neck and neckerchief
-        P('M-3.4 -106 C-3 -109 3 -109.6 4 -106.4 L3.4 -103.4 L-3 -103.4 Z',{fill:SK}); Wn(B,'M-3.4 -106 C-1 -107.6 1 -107.6 2 -106 L1.6 -104 L-3 -104 Z','#8F5A42',.35);
-        const nk='M-5 -105.6 C-2 -103.2 4 -103.2 6.4 -105.8 C6 -104 5 -102.4 3.6 -101.6 L5.4 -97.4 L2.2 -99.6 L1 -96.6 L-.2 -101 C-2.6 -101.6 -4.2 -103 -5 -105.6 Z';
+        // He is drawn in true profile, walking right: we see his left side. Both legs swing from one hip joint under the jacket,
+        // the far leg darker and behind; a full thigh, a knee, a calf that swells at the back, an ankle, and a shoe that lands heel first.
+        const leg=(cls,tone)=>{ const T=el('g',{class:'wth '+cls}), K=el('g',{class:'wsh'}); T.style.transformOrigin='0px -64px'; K.style.transformOrigin='0px -34px';
+          const tr={fill:tone,stroke:'#1F4347','stroke-width':.6,'stroke-opacity':.55,'stroke-linejoin':'round'};
+          const th='M-6.4 -68 C-7 -58 -5.6 -46 -4.4 -34 C-3 -31.6 3 -31.6 4.2 -34 C5.2 -44 6.8 -56 6.6 -68 Z';
+          const sh='M-4.4 -35 C-6 -28 -5.4 -18 -3.4 -6 L2.6 -6 C2.8 -14 3.4 -24 4.2 -35 Z';
+          const shoe='M-3.8 -6.4 C-4.6 -3.6 -4.2 -.6 -2.6 0 L9 0 C10.6 -.2 10.8 -2 9 -3 C6.6 -4.2 4.6 -4.8 3 -6.6 Z';
+          T.appendChild(el('path',Object.assign({d:th},tr))); Wn(T,'M1.4 -67 C2 -56 1.6 -44 .8 -34 L3.8 -34 C5 -44 6.2 -56 6 -67 Z','#7C8E99',.35);
+          K.appendChild(el('path',Object.assign({d:sh},tr))); Wn(K,'M.2 -34 C.4 -24 .2 -14 -.2 -6 L2.4 -6 C2.8 -14 3.2 -24 3.8 -34 Z','#7C8E99',.3);
+          K.appendChild(el('path',{d:shoe,fill:'#121417',stroke:'#1F4347','stroke-width':.5,'stroke-opacity':.5})); K.appendChild(el('path',{d:'M1 -4.2 q3.4 .2 6.4 1.4',fill:'none',stroke:'#fff','stroke-width':.6,'stroke-opacity':.5}));
+          T.appendChild(K); B.appendChild(T); };
+        // his far arm (the right) is raised behind him with the tray balanced on its palm; it starts at the far shoulder, behind the jacket
+        const arm='M2 -103 C8 -99 14 -95 17.4 -91 C19.6 -100 21.4 -110 22.6 -122 L26.2 -121.6 C25.8 -110 24 -96 21 -86.6 C19.8 -84.8 17.6 -85 16.4 -86.4 C12 -90 7 -94 2.4 -97 Z';
+        P(arm,{fill:'#F7F9FA'}); Wn(B,'M2 -103 C8 -99 14 -95 17.4 -91 L16.4 -86.4 C12 -90 7 -94 2.4 -97 Z','#A9C0C6',.45); Pk(B,arm);
+        P('M22.4 -122 C21.8 -124.6 23.4 -126.4 25.4 -126.2 C27.4 -126 27.8 -124 26.8 -121.6 Z',{fill:SK}); Pk(B,'M22.4 -122 C21.8 -124.6 23.4 -126.4 25.4 -126.2 C27.4 -126 27.8 -124 26.8 -121.6');
+        leg('wl2','#1A1D22'); leg('wl1','#2A2F37');
+        // the jacket in profile: a flat back, the chest forward, the hem over the seat, buttons down the front edge
+        const jk='M-7.4 -104.6 C-9.8 -98 -10 -88 -9 -80 C-9.6 -73 -10.6 -66 -10 -60.4 C-3.6 -58.8 4 -58.8 9.6 -60.6 C10 -67 9.6 -74 8.8 -80 C10.8 -88 10.6 -97 7.4 -104 C3 -106.6 -3.6 -106.8 -7.4 -104.6 Z';
+        P(jk,{fill:'#FBFCFC'}); Wn(B,jk,'#E8EFF0',.7); Wn(B,'M-7.4 -104.6 C-9.8 -98 -10 -88 -9 -80 C-9.6 -73 -10.6 -66 -10 -60.4 L-5 -59.6 C-5.6 -70 -5.6 -86 -4 -104.6 Z','#9DB6BD',.45);
+        Wn(B,'M-10 -60.4 C-3.6 -58.8 4 -58.8 9.6 -60.6 L9.4 -64 C4 -62.6 -4 -62.6 -10.2 -64 Z','#B4C7CC',.4);
+        Pk(B,jk); Pk(B,'M5 -104.8 C6.8 -96 6.6 -84 5.6 -60',{'stroke-opacity':.45});
+        [-96,-87,-78,-69].forEach(y=>B.appendChild(el('circle',{cx:7.4,cy:y,r:.95,fill:'#F4F1EA',stroke:'#1F4347','stroke-width':.45,'stroke-opacity':.6})));
+        // neck and neckerchief, knotted at his throat
+        P('M-3 -106.6 C-2 -109.6 3.4 -110 4.6 -107 L4.4 -103.6 L-2.6 -103.6 Z',{fill:SK}); Wn(B,'M-3 -106.6 C-1.6 -108 0 -108 .8 -106.6 L.6 -104 L-2.6 -104 Z','#8F5A42',.35);
+        const nk='M-3.6 -105.4 C-.6 -103.4 4.4 -103.6 7.4 -105.8 C7.6 -104 7 -102.6 6 -101.8 L8.6 -97.8 L5 -99.6 L4.4 -96.4 L3.4 -101 C.6 -101.6 -2.4 -103 -3.6 -105.4 Z';
         P(nk,{fill:'#E7B44E'}); Wn(B,nk,'#C98A22',.45); Pk(B,nk);
+        // his near arm hangs from the shoulder, the round of the sleeve cap at the top of the jacket, and swings opposite his near leg
+        const back=el('g',{class:'warm'}); const slv='M-6.6 -97.6 C-7.4 -103.6 2.4 -105 3.6 -98.6 C2.6 -90 1.8 -82 1.6 -74 L-4.6 -74.4 C-5.4 -82 -5.6 -90 -6.6 -97.6 Z';
+        back.appendChild(el('path',{d:slv,fill:'#F4F7F8'})); Wn(back,'M-6.6 -97.6 C-5.8 -90 -5.4 -82 -4.6 -74.4 L-2 -74.2 C-2.6 -82 -2.8 -90 -2.4 -100.6 C-4.6 -100.4 -6.2 -99.4 -6.6 -97.6 Z','#A9C0C6',.45); Pk(back,slv);
+        Pk(back,'M-4.4 -78 C-2.4 -77.2 .2 -77.2 1.8 -77.8',{'stroke-opacity':.4});
+        back.appendChild(el('path',{d:'M-4.6 -74.4 C-5.6 -71 -4.8 -67.6 -2 -67 C.6 -66.8 1.8 -69.4 1.6 -74 Z',fill:SK})); Pk(back,'M-4.6 -74.4 C-5.6 -71 -4.8 -67.6 -2 -67 C.6 -66.8 1.8 -69.4 1.6 -74'); B.appendChild(back);
         // his head, turned the way he walks: an angular jaw and a straight nose, dark curls under the toque, a trim moustache
         const hd='M-7.6 -118 C-8 -124.6 -3.4 -127.4 1.2 -127.2 C6 -127 9 -123.6 9 -118.6 C9.2 -116.6 9.8 -115 10.6 -113.6 C10.8 -113 10.2 -112.6 9.4 -112.6 C9.4 -111.2 9.2 -109.8 8.2 -108.8 C6.4 -107 3.6 -106.2 .8 -106.6 C-3.2 -107.2 -6.4 -110 -7.4 -113.6 C-7.8 -115 -7.8 -116.6 -7.6 -118 Z';
         P(hd,{fill:'#E2A982'}); Wn(B,hd,SK,.55); Wn(B,'M-7.6 -118 C-7.8 -114 -6.6 -110 -3.6 -107.6 C-1 -107 0 -110 -1.4 -113 C-2.6 -116 -3.4 -119 -3.6 -122 Z','#9C5E42',.3);
