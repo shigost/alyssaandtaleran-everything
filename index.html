@@ -2312,26 +2312,54 @@ const SITE = {
           K.appendChild(el('path',Object.assign({d:'M'+(x-3.9)+' -34 C'+(x-3.6)+' -22 '+(x-3.2)+' -12 '+(x-3)+' -4.6 L'+(x+3.2)+' -4.6 C'+(x+3.4)+' -12 '+(x+3.8)+' -22 '+(x+4.1)+' -34 Z'},tr)));
           K.appendChild(el('path',{d:'M'+(x-3.6)+' -5.2 C'+(x-4)+' -2.6 '+(x-3.6)+' -.2 '+(x-1.6)+' 0 L'+(x+8.6)+' 0 C'+(x+10)+' -.2 '+(x+10)+' -1.8 '+(x+8.4)+' -2.8 C'+(x+6)+' -4 '+(x+4.4)+' -4.6 '+(x+3.4)+' -5.6 Z',fill:'#121417',stroke:'#1F4347','stroke-width':.5,'stroke-opacity':.5}));
           K.appendChild(el('path',{d:'M'+(x+2)+' -3.6 q3 .2 5.6 1.2',fill:'none',stroke:'#fff','stroke-width':.6,'stroke-opacity':.5}));
+          [T,K].forEach(g=>{ const d=g.firstChild.getAttribute('d'); const n=el('path',{d,fill:'#5A6B78',opacity:.35,filter:'url(#wash-s)',transform:'translate(1.4 0) scale(.8 1)','transform-origin':(x+1)+' 0'}); g.insertBefore(n,g.firstChild.nextSibling); });
           T.appendChild(K); B.appendChild(T); };
         leg(-3,'wl2','#1A1D22'); leg(3,'wl1','#262A31');
-        // the far arm swings at his side
-        const back=el('g',{class:'warm'}); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#FFFFFF','stroke-width':7,'stroke-linecap':'round',fill:'none'})); back.appendChild(el('path',{d:'M-12 -102 L-15 -72',stroke:'#1F4347','stroke-width':.8,'stroke-opacity':.5,fill:'none'})); back.appendChild(el('circle',{cx:-15.4,cy:-69,r:3.2,fill:'#E2AE8A'})); B.appendChild(back);
-        const jk='M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 C-8 -106.8 8 -106.8 12.4 -104.4 C15.6 -100 14.4 -92 12.4 -84 C13.6 -78 14.2 -70 13.4 -62 C5 -60.6 -5 -60.6 -13.4 -62 Z'; P(jk,{fill:'#FFFFFF'}); P('M-12.4 -84 C-7 -82.6 7 -82.6 12.4 -84',{fill:'none',stroke:'#1F4347','stroke-width':.6,'stroke-opacity':.3}); P('M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 C-8 -106.8 8 -106.8 12.4 -104.4 C15.6 -100 14.4 -92 12.4 -84 C13.6 -78 14.2 -70 13.4 -62 C5 -60.6 -5 -60.6 -13.4 -62 Z M0 -106 L3 -62 M-4 -100 l4 6 l4 -6',ink);
-        [[-4,-92],[-4,-82],[-4,-72],[6,-92],[6,-82],[6,-72]].forEach(q=>B.appendChild(el('circle',{cx:q[0],cy:q[1],r:.9,fill:'#1F4347',opacity:.7})));
-        P('M-4 -106 C-3 -110 3 -110 4 -106 L3 -102 L-3 -102 Z',{fill:'#E2AE8A'});
-        B.appendChild(el('ellipse',{cx:0,cy:-116,rx:8.4,ry:9.6,fill:'#E9B48F'})); P('M-8 -116 C-9 -124 -3 -127 3 -125 C1 -122 -3 -121 -5 -117 Z',{fill:'#3A2A22'});
-        P('M-8.6 -116 C-8.6 -122 -4 -126 0.4 -126 C5 -126 8.6 -122 8.4 -116 C8.4 -110 5 -106.4 0 -106.4 C-5 -106.4 -8.6 -110 -8.6 -116 Z',ink);
-        P('M3.4 -117 h.2 M5.4 -113 q-1.6 1.2 -3.2 .4',{fill:'none',stroke:'#1F4347','stroke-width':1,'stroke-linecap':'round'});
-        // the little toque
-        const hat='M-7 -124.6 C-13 -127 -12.4 -137 -6 -136 C-5 -142 4 -142.6 5.6 -136.4 C12 -137.4 13.4 -127.4 7 -124.6 Z'; P(hat,{fill:'#FFFFFF'}); P('M-7.4 -125 H7.4 V-121.4 H-7.4 Z',{fill:'#FFFFFF'}); P(hat+'M-7.4 -125 H7.4 V-121.4 H-7.4 Z M-1 -132 q1 -3 2 0',ink);
-        // the near arm raised, tray balanced on his palm, three espresso martinis
-        P('M11 -102 L22 -90 L25 -108',{fill:'none',stroke:'#FFFFFF','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'}); P('M11 -102 L22 -90 L25 -108',Object.assign({},ink,{'stroke-opacity':.5}));
-        B.appendChild(el('circle',{cx:25,cy:-110,r:3.2,fill:'#E2AE8A'}));
+        // painted like the two of us: flat paper-white fills, soft washes of shadow and colour on top, fine ink over everything
+        const SK='#C98A66', HR='#2A1E1A', INK={fill:'none',stroke:'#1F4347','stroke-width':.7,'stroke-opacity':.65,'stroke-linecap':'round','stroke-linejoin':'round'};
+        const Wn=(g,d,c,o)=>{ const n=el('path',{d,fill:c,opacity:o,filter:'url(#wash-s)'}); g.appendChild(n); return n; };
+        const Pk=(g,d,a)=>{ const n=el('path',Object.assign({d},INK,a||{})); g.appendChild(n); return n; };
+        // the far arm swings at his side: a white sleeve, shaded, and a hand
+        const back=el('g',{class:'warm'}); const slv='M-15.4 -103 C-17.6 -94 -18.6 -84 -18.2 -74 L-12.2 -73.4 C-12.6 -82 -11.6 -92 -9.4 -101 Z';
+        back.appendChild(el('path',{d:slv,fill:'#F4F7F8'})); Wn(back,slv,'#A9C0C6',.45); Pk(back,slv);
+        back.appendChild(el('path',{d:'M-18 -74 C-19 -71 -18.2 -67.6 -15.6 -67 C-13 -66.8 -12 -69.4 -12.4 -73.4 Z',fill:SK})); Pk(back,'M-18 -74 C-19 -71 -18.2 -67.6 -15.6 -67 C-13 -66.8 -12 -69.4 -12.4 -73.4'); B.appendChild(back);
+        // the double-breasted jacket: shadow down the far side and under the arm, a mustard neckerchief, cloth buttons
+        const jk='M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 C-8 -106.8 8 -106.8 12.4 -104.4 C15.6 -100 14.4 -92 12.4 -84 C13.6 -78 14.2 -70 13.4 -62 C5 -60.6 -5 -60.6 -13.4 -62 Z';
+        P(jk,{fill:'#FBFCFC'}); Wn(B,jk,'#E8EFF0',.7); Wn(B,'M-13.4 -62 C-14.2 -70 -13.6 -78 -12.4 -84 C-14.4 -92 -15.6 -100 -12.4 -104.4 L-6 -105.6 C-8 -96 -8.4 -80 -6.4 -61.2 Z','#9DB6BD',.45);
+        Wn(B,'M2 -105 L10 -104.6 C9 -96 8 -88 9 -80 L6 -80 Z','#C3D4D8',.35);
+        Pk(B,jk); Pk(B,'M-12.4 -84 C-7 -82.6 7 -82.6 12.4 -84',{'stroke-opacity':.3}); Pk(B,'M0 -105.6 C1.4 -92 2.4 -76 2.6 -61.2',{'stroke-opacity':.45});
+        [[-3.4,-95],[-3,-85],[-2.6,-74],[6.4,-95],[6.8,-85],[7,-74]].forEach(q=>{ B.appendChild(el('circle',{cx:q[0],cy:q[1],r:1,fill:'#F4F1EA',stroke:'#1F4347','stroke-width':.45,'stroke-opacity':.6})); });
+        // neck and neckerchief
+        P('M-3.4 -106 C-3 -109 3 -109.6 4 -106.4 L3.4 -103.4 L-3 -103.4 Z',{fill:SK}); Wn(B,'M-3.4 -106 C-1 -107.6 1 -107.6 2 -106 L1.6 -104 L-3 -104 Z','#8F5A42',.35);
+        const nk='M-5 -105.6 C-2 -103.2 4 -103.2 6.4 -105.8 C6 -104 5 -102.4 3.6 -101.6 L5.4 -97.4 L2.2 -99.6 L1 -96.6 L-.2 -101 C-2.6 -101.6 -4.2 -103 -5 -105.6 Z';
+        P(nk,{fill:'#E7B44E'}); Wn(B,nk,'#C98A22',.45); Pk(B,nk);
+        // his head, turned the way he walks: an angular jaw and a straight nose, dark curls under the toque, a trim moustache
+        const hd='M-7.6 -118 C-8 -124.6 -3.4 -127.4 1.2 -127.2 C6 -127 9 -123.6 9 -118.6 C9.2 -116.6 9.8 -115 10.6 -113.6 C10.8 -113 10.2 -112.6 9.4 -112.6 C9.4 -111.2 9.2 -109.8 8.2 -108.8 C6.4 -107 3.6 -106.2 .8 -106.6 C-3.2 -107.2 -6.4 -110 -7.4 -113.6 C-7.8 -115 -7.8 -116.6 -7.6 -118 Z';
+        P(hd,{fill:'#E2A982'}); Wn(B,hd,SK,.55); Wn(B,'M-7.6 -118 C-7.8 -114 -6.6 -110 -3.6 -107.6 C-1 -107 0 -110 -1.4 -113 C-2.6 -116 -3.4 -119 -3.6 -122 Z','#9C5E42',.3);
+        Wn(B,'M5 -113.4 a2.4 1.4 0 1 0 .1 0 Z','#E0857A',.35);
+        const hair='M-8 -116.6 C-8.8 -122.4 -5.6 -126.2 -.6 -126.6 C2.4 -126.8 4.6 -126 5.6 -125 C2 -124.8 -1 -124 -2.8 -122 C-3.4 -120.4 -3 -118.6 -3.8 -117 C-4.8 -116 -6.2 -116.4 -7 -113.8 C-7.6 -114.6 -8 -115.6 -8 -116.6 Z';
+        P(hair,{fill:HR}); Wn(B,'M-7 -121 C-6 -124 -3 -125.6 1 -125.8','#6B4A3A',.45); Pk(B,'M-7.6 -119.6 q1.2 -1.6 2.4 -.4 M-6.6 -122.6 q1.4 -1.4 2.6 -.2 M-4.4 -124.8 q1.4 -1 2.6 0',{stroke:'#5C4034','stroke-opacity':.7,'stroke-width':.5});
+        B.appendChild(el('ellipse',{cx:-4.2,cy:-115.6,rx:1.7,ry:2.5,fill:'#D79C76'})); Pk(B,'M-3.4 -117.4 C-5.4 -118.4 -6.4 -115 -4.4 -113.4',{'stroke-width':.55});
+        Pk(B,hd);
+        // eye, lid and brow, the same almond shape and dark iris as ours
+        B.appendChild(el('path',{d:'M3.6 -117.4 C4.6 -118.8 6.6 -118.8 7.6 -117.4 C6.6 -116.6 4.6 -116.6 3.6 -117.4 Z',fill:'#fff'}));
+        B.appendChild(el('ellipse',{cx:6,cy:-117.5,rx:1.15,ry:1.2,fill:'#2E2119'})); B.appendChild(el('circle',{cx:6.4,cy:-117.9,r:.35,fill:'#fff'}));
+        Pk(B,'M3.4 -117.4 C4.6 -119.2 6.8 -119.2 7.8 -117.6',{'stroke-width':.8,'stroke-opacity':.85,stroke:'#1B1512'}); Pk(B,'M3.4 -121 q2.2 -1.4 4.6 -.4',{stroke:HR,'stroke-width':.9,'stroke-opacity':.9});
+        P('M6.4 -111.6 C7.6 -112.8 9.6 -112.6 10.2 -111.4 C9.2 -110.8 7.6 -110.8 6.4 -111.6 Z',{fill:HR}); Pk(B,'M7.6 -109.8 q.9 .4 1.8 0',{'stroke-width':.55});
+        // the toque: pleated, with a cool shadow on the far side
+        const hat='M-7 -124.6 C-13 -127 -12.4 -137 -6 -136 C-5 -142 4 -142.6 5.6 -136.4 C12 -137.4 13.4 -127.4 7 -124.6 Z'; P(hat,{fill:'#FFFFFF'}); P('M-7.4 -125 H7.4 V-121.4 H-7.4 Z',{fill:'#FFFFFF'});
+        Wn(B,'M-7 -124.6 C-13 -127 -12.4 -137 -6 -136 C-5.6 -132 -5 -128 -3 -124.6 Z','#B4C8CD',.45); Wn(B,'M-7.4 -125 H-1 V-121.4 H-7.4 Z','#C6D6D9',.4);
+        Pk(B,hat+'M-7.4 -125 H7.4 V-121.4 H-7.4 Z'); Pk(B,'M-4 -125 C-4.6 -129 -4.4 -133 -3.4 -136.4 M.6 -125 V-139.6 M4.6 -125 C5.2 -129 5.2 -133 4.4 -136.6',{'stroke-opacity':.35,'stroke-width':.5});
+        // the near arm raised, tray balanced on his palm
+        const arm='M9.6 -104 C14 -100 18 -95 20.4 -91 C22 -100 23 -110 23.4 -122 L27 -121.6 C27 -110 25.6 -96 22.8 -86.6 C21.6 -84.8 19.6 -85.2 18.4 -86.6 C15 -90.6 11.6 -95 8.6 -98.6 Z';
+        P(arm,{fill:'#F7F9FA'}); Wn(B,'M9.6 -104 C14 -100 18 -95 20.4 -91 L18.4 -86.6 C15 -90.6 11.6 -95 8.6 -98.6 Z','#A9C0C6',.4); Pk(B,arm);
+        P('M23 -122 C22.4 -124.6 24 -126.4 26 -126.2 C28 -126 28.4 -124 27.6 -121.6 Z',{fill:SK}); Pk(B,'M23 -122 C22.4 -124.6 24 -126.4 26 -126.2 C28 -126 28.4 -124 27.6 -121.6'); const n0=B.childNodes.length;
         P('M3 -112.6 C3 -110.4 47 -110.4 47 -112.6 C47 -114.4 3 -114.4 3 -112.6 Z',{fill:'#DDE2E6'}); P('M3 -112.6 C3 -110.4 47 -110.4 47 -112.6 C47 -114.4 3 -114.4 3 -112.6 Z',Object.assign({},ink,{'stroke-width':.7}));
         [12,25,38].forEach(x=>{ const bowl='M'+(x-6.4)+' -127 L'+x+' -120 L'+(x+6.4)+' -127 Z';
           P('M'+(x-5.4)+' -126 L'+x+' -120.4 L'+(x+5.4)+' -126 Z',{fill:'#5B3A29',opacity:.95}); P('M'+(x-5.6)+' -126.2 L'+(x+5.6)+' -126.2 L'+(x+4.4)+' -124.8 L'+(x-4.4)+' -124.8 Z',{fill:'#E9D5B7'});
           P(bowl+'M'+x+' -120 V-114 M'+(x-3.4)+' -113.6 h6.8',Object.assign({},ink,{'stroke-width':.7}));
           [-1.8,0,1.8].forEach(o=>B.appendChild(el('ellipse',{cx:x+o,cy:-126.6,rx:.8,ry:.5,fill:'#3A2418'}))); });
+        { const TR=el('g',{transform:'translate(2 -14)'}); [...B.childNodes].slice(n0).forEach(n=>TR.appendChild(n)); B.appendChild(TR); }
         svg.appendChild(W); })();
     })(document.querySelector('.room svg'));
 
