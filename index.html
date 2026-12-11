@@ -165,6 +165,15 @@ ol,ul{padding:0;list-style:none}
 .sdt .flora.r:not(.flankfl){animation:cornerR linear both;animation-timeline:scroll(root);animation-range:0px 70svh}
 @keyframes cornerL{from{transform:scale(1)}to{transform:scale(1.12)}}
 @keyframes cornerR{from{transform:scaleX(-1) scale(1)}to{transform:scaleX(-1) scale(1.12)}}
+/* phones: the hero holds completely still while you scroll. No scroll-linked motion, the card never switches render mode,
+   and the little scene animations pause for the moment a finger is moving the page, so the browser only has to slide one picture */
+@media (max-width:759px){
+  .flora.flankfl{display:none!important}
+  .sdt .flora.l:not(.flankfl),.sdt .flora.r:not(.flankfl){animation:none}
+  .flora.l{transform:none!important}.flora.r{transform:scaleX(-1)!important}
+  .stage:not(.spinning):not(.flipside) .card{transform-style:flat}
+  html.scrolling #top *{animation-play-state:paused!important}
+}
 @keyframes flankL{from{transform:translateX(-105%) scale(.95)}to{transform:translateX(-30%) scale(1.75)}}
 @keyframes flankR{from{transform:translateX(105%) scale(.95) scaleX(-1)}to{transform:translateX(30%) scale(1.75) scaleX(-1)}}
 .flora.x.l{left:15vw;--fw:min(30vw,240px,40vh)}
@@ -246,7 +255,7 @@ ol,ul{padding:0;list-style:none}
 .env-addr{left:-6%;right:-6%;top:21%;bottom:21%;z-index:6;border-radius:3px;display:none;place-items:center;transform:scaleX(-1);background-color:#F3FBFA;
   background-image:linear-gradient(140deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 38%,rgba(8,60,62,0) 60%,rgba(8,60,62,.06) 100%),var(--paper-env,none);background-size:auto,128px;
   box-shadow:0 1px 0 #CFEAE6,0 2px 0 #E6F5F3}
-.env-addr p{font-family:"Allura","Snell Roundhand","Apple Chancery",cursive;font-size:calc(var(--cw) * .115);line-height:1.1;color:#0C3338;transform:rotate(-3deg)}
+.env-addr p{font-family:"La Belle Aurore","Snell Roundhand",cursive;font-size:calc(var(--cw) * .085);line-height:1.1;color:#0C3338;transform:rotate(-3deg)}
 .stage.addr:not(.open) .env-addr{display:grid}
 .hint{position:absolute;left:0;right:0;top:83%;text-align:center;font-family:"Allura","Snell Roundhand","Apple Chancery",cursive;font-size:calc(var(--cw) * .085);line-height:1.1;color:#0C3338;pointer-events:none;opacity:0;transition:opacity .5s ease}
 .hint span{display:inline-block;padding:0 .3em;clip-path:inset(-25% 100% -25% 0)}
@@ -2293,7 +2302,8 @@ const SITE = {
         const sv=c.querySelector('svg'); if(sv) sv.style.animationDelay=(-3-Math.random()*6).toFixed(1)+'s';
         o.el.parentNode.insertBefore(c,o.el); (o.el.classList.contains('flora')?flora:palms).push({el:c,r:o.r,x:1}); }); set(); };
 
-    set(); window.addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
+    set(); window.addEventListener('scroll',()=>{ if(window.innerWidth<760){ markScroll(); if(!stillDone&&!tk){ tk=true; requestAnimationFrame(set); } return; } if(!tk){ tk=true; requestAnimationFrame(set); } },{passive:true});
+    let sto=0; function markScroll(){ const h=document.documentElement; if(!h.classList.contains('scrolling')) h.classList.add('scrolling'); clearTimeout(sto); sto=setTimeout(()=>h.classList.remove('scrolling'),180); }
   })();
 
   /* ---- the footer signature writes itself on when it comes into view ---- */
