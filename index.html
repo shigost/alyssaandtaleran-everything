@@ -2318,7 +2318,7 @@ const SITE = {
           K.appendChild(el('path',{d:'M'+(x+2)+' -3.6 q3 .2 5.6 1.2',fill:'none',stroke:'#fff','stroke-width':.6,'stroke-opacity':.5}));
           [T,K].forEach(g=>{ const d=g.firstChild.getAttribute('d'); const n=el('path',{d,fill:'#5A6B78',opacity:.35,filter:'url(#wash-s)',transform:'translate(1.4 0) scale(.8 1)','transform-origin':(x+1)+' 0'}); g.insertBefore(n,g.firstChild.nextSibling); });
           T.appendChild(K); B.appendChild(T); };
-        leg(-3,'wl2','#1A1D22'); leg(3,'wl1','#262A31');
+        leg(-.6,'wl2','#1A1D22'); leg(.8,'wl1','#262A31');  // seen from the side both hips sit together, the far leg just behind the near one
         // painted like the two of us: flat paper-white fills, soft washes of shadow and colour on top, fine ink over everything
         const SK='#C98A66', HR='#2A1E1A', INK={fill:'none',stroke:'#1F4347','stroke-width':.7,'stroke-opacity':.65,'stroke-linecap':'round','stroke-linejoin':'round'};
         const Wn=(g,d,c,o)=>{ const n=el('path',{d,fill:c,opacity:o,filter:'url(#wash-s)'}); g.appendChild(n); return n; };
