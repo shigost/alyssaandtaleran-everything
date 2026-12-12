@@ -1557,8 +1557,12 @@ const SITE = {
       const L=[],R=[]; let rings='';
       // a smooth tapering trunk with a slight flare at the foot
       const ph=rb()*6, TW=t=>2.7-1.25*Math.pow(t,.8)+.55*Math.exp(-t*22);
-      for(let i=0;i<=40;i++){ const t=i/40,p=P(t),tg=T(t),w=TW(t), wl=w+.09*Math.sin(t*31+ph)+.06*Math.sin(t*57+ph*2), wr=w+.09*Math.sin(t*27+ph*1.7)+.06*Math.sin(t*61+ph);   // edges wobble slightly, like a pen line
+      const TE=.91;   // the trunk stops just inside the crown, under the coconuts, so its end never peeks between them
+      for(let i=0;i<=40;i++){ const t=i/40*TE,p=P(t),tg=T(t),w=TW(t), wl=w+.09*Math.sin(t*31+ph)+.06*Math.sin(t*57+ph*2), wr=w+.09*Math.sin(t*27+ph*1.7)+.06*Math.sin(t*61+ph);   // edges wobble slightly, like a pen line
         L.push([p[0]-tg[1]*wl,p[1]+tg[0]*wl]); R.unshift([p[0]+tg[1]*wr,p[1]-tg[0]*wr]); }
+      { const p=P(TE),tg=T(TE),w=TW(TE);   // a rounded top, so no square corner shows where the trunk meets the crown
+        for(let i=1;i<8;i++){ const a=i/8*Math.PI, c=Math.cos(a), sn=Math.sin(a);
+          L.push([p[0]-tg[1]*w*c+tg[0]*w*.9*sn, p[1]+tg[0]*w*c+tg[1]*w*.9*sn]); } }
       L[0][1]=B[1]; R[R.length-1][1]=B[1];   // a flat foot, sunk into its sand mound
       // palm bark, drawn by hand: short scale marks at uneven spacing, of uneven length, tilt and curve, each its own pen weight
       // (they draw from their own random sequence, so the fronds keep the shapes they have)
@@ -1580,6 +1584,10 @@ const SITE = {
           const h=wd/2*1.3*(u<.28?Math.pow(u/.28,.55):Math.pow((1-u)/.72,.8)); A.push([x-ty*h,y+tx*h]); Bk.unshift([x+ty*h,y-tx*h]); }
         G.appendChild(el('path',{d:'M'+A.concat(Bk).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',fill:ring,stroke:'none'})); });
       // a cluster of three coconuts tucked under the crown, behind the fronds, with no outline so they sit into the leaves
+      // the crown's heart: a soft dark knot where the fronds, nuts and trunk all meet, so nothing shows a hard end there
+      { const P2=[]; for(let i=0;i<28;i++){ const t=i/28*Math.PI*2; const r=1+.08*Math.sin(3*t+1.1)+.05*Math.sin(5*t+.4);
+          P2.push([K[0]+Math.cos(t)*3.6*r, K[1]+1.9+Math.sin(t)*2.7*r]); }
+        G.appendChild(el('path',{d:'M'+P2.map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',stroke:'none'})); }
       // each nut is egg-shaped, a little lopsided, with a blunt point hanging down and out, and a faint ridge knocked out of its face
       [[0,4.9,2.4,92,1.3],[-2.8,2.9,2.6,128,2.9],[2.9,3.2,2.35,58,4.6]].forEach(([dx,dy,s,ang,ph])=>{
         const cx=K[0]+dx, cy=K[1]+dy, a=ang*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a), P=[];
