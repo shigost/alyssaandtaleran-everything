@@ -1568,11 +1568,17 @@ const SITE = {
         side=rb()<.78?-side:side; const e=side, st=1.15-rb()*.25, reach=.1+rb()*.62, tilt=(rb()*2-1)*.55, bow=.5+rb()*.9;
         const a0=[p[0]+e*tg[1]*w*st+tg[0]*tilt*.3, p[1]-e*tg[0]*w*st+tg[1]*tilt*.3], a1=[p[0]-e*tg[1]*w*reach-tg[0]*tilt*.5, p[1]+e*tg[0]*w*reach-tg[1]*tilt*.5];
         const mx=(a0[0]+a1[0])/2+tg[0]*bow+(rb()-.5)*.25, my=(a0[1]+a1[1])/2+tg[1]*bow+(rb()-.5)*.25;
-        marks.push(['M'+f1(a0[0])+' '+f1(a0[1])+'Q'+f1(mx)+' '+f1(my)+' '+f1(a1[0])+' '+f1(a1[1]), (.32+rb()*.36).toFixed(2)]);
-        if(rb()<.18){ const q=P(Math.min(.9,t+.012)); marks.push(['M'+f1(q[0]+e*tg[1]*w*.9)+' '+f1(q[1]-e*tg[0]*w*.9)+'l'+f1(-e*tg[1]*w*.35+tg[0]*.4)+' '+f1(e*tg[0]*w*.35+tg[1]*.4),'0.3']); } }
+        marks.push([a0,[mx,my],a1,.32+rb()*.36]);
+        if(rb()<.18){ const q=P(Math.min(.9,t+.012)), b0=[q[0]+e*tg[1]*w*.95,q[1]-e*tg[0]*w*.95], b1=[b0[0]-e*tg[1]*w*.38+tg[0]*.4,b0[1]+e*tg[0]*w*.38+tg[1]*.4];
+          marks.push([b0,[(b0[0]+b1[0])/2+tg[0]*.15,(b0[1]+b1[1])/2+tg[1]*.15],b1,.3]); } }
       // the trunk is outlined in bare paper so the two trunks read as one crossing in front of the other
       G.appendChild(el('path',{d:'M'+L.concat(R).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',stroke:ring,'stroke-width':'1.3','paint-order':'stroke'}));
-      marks.forEach(m=>G.appendChild(el('path',{d:m[0],fill:'none',stroke:ring,'stroke-width':m[1]})));
+      // each mark is a pen flick: starts on a point, swells, then tapers to a sharp tip
+      marks.forEach(([p0,c,p1,wd])=>{ const A=[],Bk=[];
+        for(let i=0;i<=16;i++){ const u=i/16, v=1-u, x=v*v*p0[0]+2*v*u*c[0]+u*u*p1[0], y=v*v*p0[1]+2*v*u*c[1]+u*u*p1[1];
+          let tx=2*v*(c[0]-p0[0])+2*u*(p1[0]-c[0]), ty=2*v*(c[1]-p0[1])+2*u*(p1[1]-c[1]); const m=Math.hypot(tx,ty)||1; tx/=m; ty/=m;
+          const h=wd/2*1.3*(u<.28?Math.pow(u/.28,.55):Math.pow((1-u)/.72,.8)); A.push([x-ty*h,y+tx*h]); Bk.unshift([x+ty*h,y-tx*h]); }
+        G.appendChild(el('path',{d:'M'+A.concat(Bk).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',fill:ring,stroke:'none'})); });
       // a cluster of three coconuts tucked under the crown, behind the fronds, with no outline so they sit into the leaves
       [[0,4.8,2.45],[-2.7,2.9,2.55],[2.8,3.2,2.5]].forEach(c=>G.appendChild(el('circle',{cx:f1(K[0]+c[0]),cy:f1(K[1]+c[1]),r:c[2],stroke:'none'})));
       G.appendChild(el('path',{d:leaves,stroke:'none'})); G.appendChild(el('path',{d:leaves2,stroke:'none'}));
