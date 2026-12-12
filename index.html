@@ -1554,19 +1554,22 @@ const SITE = {
       const P=t=>[(1-t)*(1-t)*B[0]+2*(1-t)*t*C[0]+t*t*K[0],(1-t)*(1-t)*B[1]+2*(1-t)*t*C[1]+t*t*K[1]];
       const T=t=>{const x=2*(1-t)*(C[0]-B[0])+2*t*(K[0]-C[0]),y=2*(1-t)*(C[1]-B[1])+2*t*(K[1]-C[1]),m=Math.hypot(x,y)||1;return [x/m,y/m];};
       const L=[],R=[]; let rings='';
-      const RT=[]; for(let t=.09+rn()*.02;t<.93;t+=.085+rn()*.03) RT.push(t);              // ring positions, a little uneven like a real trunk
-      const sw=t=>{ let m=0; RT.forEach(r=>{ const d=(t-r)/.03; m=Math.max(m,Math.exp(-d*d)); }); return m; };
-      for(let i=0;i<=40;i++){ const t=i/40,p=P(t),tg=T(t),w=2.5-1.05*t+.16*sw(t); L.push([p[0]-tg[1]*w,p[1]+tg[0]*w]); R.unshift([p[0]+tg[1]*w,p[1]-tg[0]*w]); }
-      L[0][1]=B[1]; R[R.length-1][1]=B[1];   // a flat foot, standing square on the ground line
-      for(const t of RT){ const p=P(t),tg=T(t),w=2.7-1.05*t, cv=1+jit(.45); rings+='M'+f1(p[0]-tg[1]*w)+' '+f1(p[1]+tg[0]*w)+'Q'+f1(p[0]+tg[0]*1.2*cv)+' '+f1(p[1]+tg[1]*1.2*cv)+' '+f1(p[0]+tg[1]*w)+' '+f1(p[1]-tg[0]*w); }
+      // a smooth tapering trunk with a slight flare at the foot
+      for(let i=0;i<=40;i++){ const t=i/40,p=P(t),tg=T(t),w=2.7-1.25*Math.pow(t,.8)+.55*Math.exp(-t*22); L.push([p[0]-tg[1]*w,p[1]+tg[0]*w]); R.unshift([p[0]+tg[1]*w,p[1]-tg[0]*w]); }
+      L[0][1]=B[1]; R[R.length-1][1]=B[1];   // a flat foot, sunk into its sand mound
+      // palm bark: short overlapping scale marks that start at alternate edges and stop part way, never a full band (that read as bamboo)
+      let k=0; for(let t=.07;t<.9;t+=.05+rn()*.012,k++){ const p=P(t),tg=T(t),w=2.7-1.25*Math.pow(t,.8), e=k%2?1:-1, reach=.25+rn()*.3;
+        const a0=[p[0]+e*tg[1]*w*1.1,p[1]-e*tg[0]*w*1.1], a1=[p[0]-e*tg[1]*w*reach,p[1]+e*tg[0]*w*reach];
+        rings+='M'+f1(a0[0])+' '+f1(a0[1])+'Q'+f1((a0[0]+a1[0])/2+tg[0]*.9)+' '+f1((a0[1]+a1[1])/2+tg[1]*.9)+' '+f1(a1[0])+' '+f1(a1[1]); }
       // the trunk is outlined in bare paper so the two trunks read as one crossing in front of the other
       G.appendChild(el('path',{d:'M'+L.concat(R).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',stroke:ring,'stroke-width':'1.3','paint-order':'stroke'}));
-      G.appendChild(el('path',{d:rings,fill:'none',stroke:ring,'stroke-width':'.65'}));
+      G.appendChild(el('path',{d:rings,fill:'none',stroke:ring,'stroke-width':'.5'}));
       // a cluster of three coconuts tucked under the crown, behind the fronds, with no outline so they sit into the leaves
       [[0,4.8,2.45],[-2.7,2.9,2.55],[2.8,3.2,2.5]].forEach(c=>G.appendChild(el('circle',{cx:f1(K[0]+c[0]),cy:f1(K[1]+c[1]),r:c[2],stroke:'none'})));
       G.appendChild(el('path',{d:leaves,stroke:'none'})); G.appendChild(el('path',{d:leaves2,stroke:'none'}));
       G.appendChild(el('path',{d:spines,fill:'none','stroke-width':'.75'}));
-      G.appendChild(el('path',{fill:'none','stroke-width':'.8',d:'M'+f1(B[0]-7.4)+' '+f1(B[1])+'H'+f1(B[0]+7.4)}));
+      // a soft sand mound for each palm to stand in
+      const x=B[0], y=B[1]; G.appendChild(el('path',{stroke:'none',d:'M'+f1(x-10.5)+' '+f1(y+2.2)+'C'+f1(x-7.5)+' '+f1(y+1.6)+' '+f1(x-5)+' '+f1(y-1.6)+' '+f1(x)+' '+f1(y-1.7)+'C'+f1(x+5)+' '+f1(y-1.6)+' '+f1(x+7.5)+' '+f1(y+1.6)+' '+f1(x+10.5)+' '+f1(y+2.2)+'C'+f1(x+5)+' '+f1(y+2.7)+' '+f1(x-5)+' '+f1(y+2.7)+' '+f1(x-10.5)+' '+f1(y+2.2)+'Z'}));
     };
     tree([74,85.9],[48,29]); tree([46,85.9],[72,29]);   // trunk feet sit right on the ground line
     // a tiny heart between the trunks, level with the A and the T
