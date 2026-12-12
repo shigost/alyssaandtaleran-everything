@@ -1541,7 +1541,19 @@ const SITE = {
           const tip=[p[0]+Math.cos(ang)*L, p[1]+Math.sin(ang)*L+sag];
           const nx=-(tip[1]-p[1]), ny=tip[0]-p[0], nm=Math.hypot(nx,ny)||1, bend=(.1+jit(.05))*L*(ny<0?-1:1);   // a gentle arc, bowing upward
           const mx=(p[0]+tip[0])/2+nx/nm*bend, my=(p[1]+tip[1])/2+ny/nm*bend-L*.08;
-          const dd='M'+f1(p[0]-tg[0]*w)+' '+f1(p[1]-tg[1]*w)+'Q'+f1(mx-tg[0]*w*.35)+' '+f1(my-tg[1]*w*.35)+' '+f1(tip[0])+' '+f1(tip[1])+'Q'+f1(mx+tg[0]*w*.8)+' '+f1(my+tg[1]*w*.8)+' '+f1(p[0]+tg[0]*w)+' '+f1(p[1]+tg[1]*w)+'Z';
+          // a slender blade: pinched where it joins the midrib, fullest a third of the way out, then a long taper to a fine point,
+          // its spine curving and hanging, its edges a touch uneven like a pen line (extra variation from a hash, so the shared random sequence is untouched)
+          const hs=Math.sin((i*12.9898+sd*78.233+ox*3.1+deg)*1.7)*43758.5453, hv=hs-Math.floor(hs), wv=.8+hv*.4;
+          const ex=[p[0]+(mx-p[0])*1.1+tg[0]*w*.2, p[1]+(my-p[1])*1.1+tg[1]*w*.2+L*.05*hv];
+          const A=[],Bk=[]; const NS=14;
+          for(let k=0;k<=NS;k++){ const u=k/NS, v=1-u;
+            const x=v*v*p[0]+2*v*u*ex[0]+u*u*tip[0], y=v*v*p[1]+2*v*u*ex[1]+u*u*tip[1];
+            let tx=2*v*(ex[0]-p[0])+2*u*(tip[0]-ex[0]), ty=2*v*(ex[1]-p[1])+2*u*(tip[1]-ex[1]); const m=Math.hypot(tx,ty)||1; tx/=m; ty/=m;
+            const prof=u<.3?.5+.5*Math.sin(u/.3*Math.PI/2):Math.pow((1-u)/.7,.85);
+            const h=w*.5*wv*prof, wl=h*(1+.06*Math.sin(u*9+hv*6)), wr=h*(1+.06*Math.sin(u*7+hv*4));
+            A.push([x-ty*wl,y+tx*wl]); Bk.unshift([x+ty*wr,y-tx*wr]); }
+          A.pop(); Bk.shift(); A.push(tip);
+          const f2=n=>n.toFixed(2), dd='M'+A.concat(Bk).map(q=>f2(q[0])+' '+f2(q[1])).join('L')+'Z';
           if(sd<0) d+=dd; else d2+=dd; } }
       // the two sides of each frond wind opposite ways, so they go in separate paths (sharing one would punch holes where they overlap)
       return [d,d2,'M'+f1(ox)+' '+f1(oy)+'C'+f1(C1[0])+' '+f1(C1[1])+' '+f1(C2[0])+' '+f1(C2[1])+' '+f1(E[0])+' '+f1(E[1])];
@@ -1569,7 +1581,7 @@ const SITE = {
       for(let t=.07;t<.9;){ rn(); t+=.05+rn()*.012; }   // keeps the frond shapes exactly as they were before the bark was redrawn
       const marks=[]; let side=1;
       for(let t=.06+rb()*.02;t<.9;t+=.038+rb()*.045){ const p=P(t),tg=T(t),w=TW(t);
-        side=rb()<.78?-side:side; const e=side, st=1.15-rb()*.25, reach=.1+rb()*.62, tilt=(rb()*2-1)*.55, bow=.5+rb()*.9;
+        side=rb()<.78?-side:side; const e=side, st=.97-rb()*.17, reach=.1+rb()*.62, tilt=(rb()*2-1)*.55, bow=.5+rb()*.9;
         const a0=[p[0]+e*tg[1]*w*st+tg[0]*tilt*.3, p[1]-e*tg[0]*w*st+tg[1]*tilt*.3], a1=[p[0]-e*tg[1]*w*reach-tg[0]*tilt*.5, p[1]+e*tg[0]*w*reach-tg[1]*tilt*.5];
         const mx=(a0[0]+a1[0])/2+tg[0]*bow+(rb()-.5)*.25, my=(a0[1]+a1[1])/2+tg[1]*bow+(rb()-.5)*.25;
         marks.push([a0,[mx,my],a1,.32+rb()*.36]);
@@ -1582,7 +1594,7 @@ const SITE = {
         for(let i=0;i<=16;i++){ const u=i/16, v=1-u, x=v*v*p0[0]+2*v*u*c[0]+u*u*p1[0], y=v*v*p0[1]+2*v*u*c[1]+u*u*p1[1];
           let tx=2*v*(c[0]-p0[0])+2*u*(p1[0]-c[0]), ty=2*v*(c[1]-p0[1])+2*u*(p1[1]-c[1]); const m=Math.hypot(tx,ty)||1; tx/=m; ty/=m;
           const h=wd/2*1.3*(u<.28?Math.pow(u/.28,.55):Math.pow((1-u)/.72,.8)); A.push([x-ty*h,y+tx*h]); Bk.unshift([x+ty*h,y-tx*h]); }
-        G.appendChild(el('path',{d:'M'+A.concat(Bk).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',fill:ring,stroke:'none'})); });
+        const mk=el('path',{d:'M'+A.concat(Bk).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',fill:ring,stroke:'none'}); mk._pts=A.concat(Bk); mk._t=marksEl.ti; G.appendChild(mk); marksEl.push(mk); });
       // a cluster of three coconuts tucked under the crown, behind the fronds, with no outline so they sit into the leaves
       // the crown's heart: a soft dark knot where the fronds, nuts and trunk all meet, so nothing shows a hard end there
       { const P2=[]; for(let i=0;i<28;i++){ const t=i/28*Math.PI*2; const r=1+.08*Math.sin(3*t+1.1)+.05*Math.sin(5*t+.4);
@@ -1601,12 +1613,16 @@ const SITE = {
           const x=w*s*ca-(off+bow)*sa, y=w*s*sa+(off+bow)*ca, h=s*.075*Math.sin(u*Math.PI);
           A.push([cx+x-sa*h,cy+y+ca*h]); Bk.unshift([cx+x+sa*h,cy+y-ca*h]); }
         G.appendChild(el('path',{d:'M'+A.concat(Bk).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',fill:ring,stroke:'none'})); });
-      G.appendChild(el('path',{d:leaves,stroke:'none'})); G.appendChild(el('path',{d:leaves2,stroke:'none'}));
+      { const a1=el('path',{d:leaves,stroke:'none'}), a2=el('path',{d:leaves2,stroke:'none'}); G.appendChild(a1); G.appendChild(a2); a1._t=a2._t=marksEl.ti; frondsEl.push(a1,a2); }
       G.appendChild(el('path',{d:spines,fill:'none','stroke-width':'.75'}));
       // a soft sand mound for each palm to stand in
       const x=B[0], y=B[1]; G.appendChild(el('path',{stroke:'none',d:'M'+f1(x-10.5)+' '+f1(y+2.2)+'C'+f1(x-7.5)+' '+f1(y+1.6)+' '+f1(x-5)+' '+f1(y-1.6)+' '+f1(x)+' '+f1(y-1.7)+'C'+f1(x+5)+' '+f1(y-1.6)+' '+f1(x+7.5)+' '+f1(y+1.6)+' '+f1(x+10.5)+' '+f1(y+2.2)+'C'+f1(x+5)+' '+f1(y+2.7)+' '+f1(x-5)+' '+f1(y+2.7)+' '+f1(x-10.5)+' '+f1(y+2.2)+'Z'}));
     };
-    tree([74,85.9],[48,29]); tree([46,85.9],[72,29]);   // trunk feet sit right on the ground line
+    const marksEl=[], frondsEl=[];
+    marksEl.ti=0; tree([74,85.9],[48,29]); marksEl.ti=1; tree([46,85.9],[72,29]);   // trunk feet sit right on the ground line
+    // a bark mark that a frond in front half-covers reads as a chunk bitten out of the frond, so those marks are dropped
+    try{ const sv=G.ownerSVGElement||G, pt=sv.createSVGPoint();
+      marksEl.forEach(mk=>{ if(mk._pts.some(q=>{ pt.x=q[0]; pt.y=q[1]; return frondsEl.some(f=>f._t>=mk._t && f.isPointInFill(pt)); })) mk.remove(); }); }catch(e){}
     // a tiny heart between the trunks, level with the A and the T
     G.appendChild(el('path',{stroke:'none',d:'M60 66.9 C58.1 65.5 57.7 64.7 57.7 63.8 C57.7 62.9 58.4 62.3 59.1 62.3 C59.5 62.3 59.8 62.5 60 62.9 C60.2 62.5 60.5 62.3 60.9 62.3 C61.6 62.3 62.3 62.9 62.3 63.8 C62.3 64.7 61.9 65.5 60 66.9 Z'}));
     });
