@@ -1526,6 +1526,7 @@ const SITE = {
     document.querySelectorAll('#palmMono,.palmG').forEach(G=>{
     // a seeded random, so the hand-drawn variation is the same every time the monogram is drawn
     let sd0=11; const rn=()=>(sd0=(sd0*9301+49297)%233280)/233280, jit=a=>(rn()*2-1)*a;
+    let sb0=7; const rb=()=>(sb0=(sb0*9301+49297)%233280)/233280;
     // one frond: an arching midrib that droops toward its tip, with leaflets of uneven length and spacing that curve and hang
     const frondD=(ox,oy,deg,len,droop,N,leaf)=>{
       const a=deg*Math.PI/180, dx=Math.cos(a), dy=Math.sin(a), lift=len*(.2+jit(.05));
@@ -1555,15 +1556,23 @@ const SITE = {
       const T=t=>{const x=2*(1-t)*(C[0]-B[0])+2*t*(K[0]-C[0]),y=2*(1-t)*(C[1]-B[1])+2*t*(K[1]-C[1]),m=Math.hypot(x,y)||1;return [x/m,y/m];};
       const L=[],R=[]; let rings='';
       // a smooth tapering trunk with a slight flare at the foot
-      for(let i=0;i<=40;i++){ const t=i/40,p=P(t),tg=T(t),w=2.7-1.25*Math.pow(t,.8)+.55*Math.exp(-t*22); L.push([p[0]-tg[1]*w,p[1]+tg[0]*w]); R.unshift([p[0]+tg[1]*w,p[1]-tg[0]*w]); }
+      const ph=rb()*6, TW=t=>2.7-1.25*Math.pow(t,.8)+.55*Math.exp(-t*22);
+      for(let i=0;i<=40;i++){ const t=i/40,p=P(t),tg=T(t),w=TW(t), wl=w+.09*Math.sin(t*31+ph)+.06*Math.sin(t*57+ph*2), wr=w+.09*Math.sin(t*27+ph*1.7)+.06*Math.sin(t*61+ph);   // edges wobble slightly, like a pen line
+        L.push([p[0]-tg[1]*wl,p[1]+tg[0]*wl]); R.unshift([p[0]+tg[1]*wr,p[1]-tg[0]*wr]); }
       L[0][1]=B[1]; R[R.length-1][1]=B[1];   // a flat foot, sunk into its sand mound
-      // palm bark: short overlapping scale marks that start at alternate edges and stop part way, never a full band (that read as bamboo)
-      let k=0; for(let t=.07;t<.9;t+=.05+rn()*.012,k++){ const p=P(t),tg=T(t),w=2.7-1.25*Math.pow(t,.8), e=k%2?1:-1, reach=.25+rn()*.3;
-        const a0=[p[0]+e*tg[1]*w*1.1,p[1]-e*tg[0]*w*1.1], a1=[p[0]-e*tg[1]*w*reach,p[1]+e*tg[0]*w*reach];
-        rings+='M'+f1(a0[0])+' '+f1(a0[1])+'Q'+f1((a0[0]+a1[0])/2+tg[0]*.9)+' '+f1((a0[1]+a1[1])/2+tg[1]*.9)+' '+f1(a1[0])+' '+f1(a1[1]); }
+      // palm bark, drawn by hand: short scale marks at uneven spacing, of uneven length, tilt and curve, each its own pen weight
+      // (they draw from their own random sequence, so the fronds keep the shapes they have)
+      for(let t=.07;t<.9;){ rn(); t+=.05+rn()*.012; }   // keeps the frond shapes exactly as they were before the bark was redrawn
+      const marks=[]; let side=1;
+      for(let t=.06+rb()*.02;t<.9;t+=.038+rb()*.045){ const p=P(t),tg=T(t),w=TW(t);
+        side=rb()<.78?-side:side; const e=side, st=1.15-rb()*.25, reach=.1+rb()*.62, tilt=(rb()*2-1)*.55, bow=.5+rb()*.9;
+        const a0=[p[0]+e*tg[1]*w*st+tg[0]*tilt*.3, p[1]-e*tg[0]*w*st+tg[1]*tilt*.3], a1=[p[0]-e*tg[1]*w*reach-tg[0]*tilt*.5, p[1]+e*tg[0]*w*reach-tg[1]*tilt*.5];
+        const mx=(a0[0]+a1[0])/2+tg[0]*bow+(rb()-.5)*.25, my=(a0[1]+a1[1])/2+tg[1]*bow+(rb()-.5)*.25;
+        marks.push(['M'+f1(a0[0])+' '+f1(a0[1])+'Q'+f1(mx)+' '+f1(my)+' '+f1(a1[0])+' '+f1(a1[1]), (.32+rb()*.36).toFixed(2)]);
+        if(rb()<.18){ const q=P(Math.min(.9,t+.012)); marks.push(['M'+f1(q[0]+e*tg[1]*w*.9)+' '+f1(q[1]-e*tg[0]*w*.9)+'l'+f1(-e*tg[1]*w*.35+tg[0]*.4)+' '+f1(e*tg[0]*w*.35+tg[1]*.4),'0.3']); } }
       // the trunk is outlined in bare paper so the two trunks read as one crossing in front of the other
       G.appendChild(el('path',{d:'M'+L.concat(R).map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z',stroke:ring,'stroke-width':'1.3','paint-order':'stroke'}));
-      G.appendChild(el('path',{d:rings,fill:'none',stroke:ring,'stroke-width':'.5'}));
+      marks.forEach(m=>G.appendChild(el('path',{d:m[0],fill:'none',stroke:ring,'stroke-width':m[1]})));
       // a cluster of three coconuts tucked under the crown, behind the fronds, with no outline so they sit into the leaves
       [[0,4.8,2.45],[-2.7,2.9,2.55],[2.8,3.2,2.5]].forEach(c=>G.appendChild(el('circle',{cx:f1(K[0]+c[0]),cy:f1(K[1]+c[1]),r:c[2],stroke:'none'})));
       G.appendChild(el('path',{d:leaves,stroke:'none'})); G.appendChild(el('path',{d:leaves2,stroke:'none'}));
